@@ -46,3 +46,8 @@ gradle.properties
 .superpowers/
 docs/superpowers/
 .playwright-mcp/
+
+# 苦海阅读: build outputs & signing keys
+/dist/
+/keystore/
+*.keystore

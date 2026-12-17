@@ -81,9 +81,6 @@ class OnboardingActivity : BaseActivity<ActivityOnboardingBinding>(), ActivityRe
 				performHapticTap()
 				router.openDirectoriesSettings()
 			},
-			onCrashReportingChanged = { isEnabled ->
-				viewModel.setCrashReportingEnabled(isEnabled)
-			},
 			onLocaleChecked = { locale, isChecked ->
 				viewModel.setLocaleChecked(locale, isChecked)
 			},
@@ -123,15 +120,13 @@ class OnboardingActivity : BaseActivity<ActivityOnboardingBinding>(), ActivityRe
 					viewModel.locales,
 					viewModel.types,
 					viewModel.enabledSourcesCount,
-					viewModel.isCrashReportingEnabled,
-				) { locales, types, count, crashReporting ->
-					SetupUiState(locales, types, count, crashReporting)
+				) { locales, types, count ->
+					SetupUiState(locales, types, count)
 				}.collect { state ->
 					adapter.updateSetupState(
 						locales = state.locales,
 						types = state.types,
 						enabledSourcesCount = state.enabledSourcesCount,
-						isCrashReportingEnabled = state.isCrashReportingEnabled,
 					)
 				}
 			}
@@ -313,6 +308,5 @@ class OnboardingActivity : BaseActivity<ActivityOnboardingBinding>(), ActivityRe
 		val locales: FilterProperty<Locale>,
 		val types: FilterProperty<ContentType>,
 		val enabledSourcesCount: Int,
-		val isCrashReportingEnabled: Boolean,
 	)
 }

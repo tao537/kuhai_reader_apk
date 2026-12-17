@@ -9,6 +9,7 @@ import androidx.annotation.StringRes
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.viewModels
 import androidx.preference.Preference
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
 import dagger.hilt.android.AndroidEntryPoint
 import io.github.landwarderer.futon.BuildConfig
@@ -85,6 +86,11 @@ class AboutSettingsFragment : BasePreferenceFragment(R.string.about) {
 				true
 			}
 
+			KEY_ABOUT_DISCLAIMER -> {
+				showDisclaimer()
+				true
+			}
+
 			AppSettings.KEY_LINK_WEBLATE -> {
 				openLink(R.string.url_weblate, preference.title)
 				true
@@ -125,6 +131,14 @@ class AboutSettingsFragment : BasePreferenceFragment(R.string.about) {
 		konfettiView.start(randomPreset)
 	}
 
+	private fun showDisclaimer() {
+		MaterialAlertDialogBuilder(requireContext())
+			.setTitle(R.string.disclaimer_title)
+			.setMessage(R.string.disclaimer_body)
+			.setPositiveButton(android.R.string.ok, null)
+			.show()
+	}
+
 	private fun openLink(
 		@StringRes url: Int,
 		title: CharSequence?
@@ -133,5 +147,9 @@ class AboutSettingsFragment : BasePreferenceFragment(R.string.about) {
 	} else {
 		Snackbar.make(listView, R.string.operation_not_supported, Snackbar.LENGTH_SHORT).show()
 		false
+	}
+
+	private companion object {
+		private const val KEY_ABOUT_DISCLAIMER = "about_disclaimer"
 	}
 }

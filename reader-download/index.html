@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#071e3d" />
+<title>下载 · 苦海阅读</title>
+<link rel="icon" href="icon.png" />
+<style>
+  * { box-sizing: border-box; }
+  :root { --ink:#eaf6ff; --sub:#a9cbe3; --dim:#7ea6c2; --line:rgba(160,214,255,.18); --card:rgba(255,255,255,.06); --accent:#6fd3ff; }
+  html,body { margin:0; min-height:100%; }
+  body { font-family: system-ui,-apple-system,"PingFang SC","HarmonyOS Sans SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif; color:var(--ink);
+    background: radial-gradient(900px 520px at 12% 0%, rgba(24,116,168,.42), transparent 62%), radial-gradient(800px 520px at 92% 100%, rgba(16,84,130,.4), transparent 60%), linear-gradient(160deg,#04101b 0%,#071e33 48%,#0a2e4f 100%); }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 28px 18px 48px; }
+  .ad { display:none; align-items:center; gap:8px; padding:9px 12px; border-radius:12px; background:#fff4dd; color:#5a4316; border:1px solid rgba(190,130,40,.35); font-size:12.5px; margin-bottom:16px; }
+  .ad.on { display:flex; }
+  .ad b { flex:none; font-size:10px; background:#5a4316; color:#fff4dd; padding:2px 6px; border-radius:5px; }
+  .ad span { flex:1; min-width:0; }
+  .ad button { border:0; background:rgba(90,67,22,.12); color:#5a4316; width:22px; height:22px; border-radius:50%; cursor:pointer; }
+  header.hero { display:flex; gap:16px; align-items:center; padding:22px; border-radius:24px; background:linear-gradient(135deg, rgba(255,255,255,.09), rgba(255,255,255,.035)); border:1px solid var(--line); backdrop-filter: blur(10px); box-shadow: 0 22px 50px rgba(0,0,0,.28); }
+  header.hero img { width:76px; height:76px; border-radius:20px; box-shadow:0 10px 24px rgba(0,0,0,.35); flex:none; }
+  header.hero h1 { margin:0; font-size:24px; letter-spacing:.02em; }
+  header.hero p { margin:6px 0 0; color:var(--sub); font-size:13px; line-height:1.6; }
+  .badges { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
+  .badge { font-size:11px; padding:3px 9px; border-radius:99px; background:rgba(111,211,255,.14); color:#bfe9ff; border:1px solid rgba(111,211,255,.24); }
+  .grid { display:grid; grid-template-columns: 1.15fr .85fr; gap:16px; margin-top:16px; }
+  @media (max-width: 700px) { .grid { grid-template-columns: 1fr; } }
+  .card { padding:20px; border-radius:20px; background:var(--card); border:1px solid var(--line); backdrop-filter: blur(10px); }
+  .card h2 { margin:0 0 12px; font-size:15px; letter-spacing:.03em; color:#d9eeff; }
+  .verline { display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; margin-bottom:4px; }
+  .verline strong { font-size:22px; }
+  .verline span { color:var(--dim); font-size:12px; }
+  .dl-btn { display:flex; align-items:center; justify-content:center; gap:8px; width:100%; height:50px; margin-top:14px; border-radius:14px; border:0; font-size:15px; font-weight:700; text-decoration:none; cursor:pointer;
+    background:linear-gradient(135deg,#0d6fa5,#59c6f5); color:#02121f; box-shadow:0 14px 28px rgba(0,60,95,.42); }
+  .dl-btn.off { background:rgba(255,255,255,.08); color:#9fc3da; box-shadow:none; cursor:not-allowed; border:1px solid var(--line); font-weight:600; }
+  .dl-note { margin:9px 2px 0; font-size:12px; color:var(--dim); line-height:1.65; }
+  ul.changelog { margin:0; padding-left:18px; color:var(--sub); font-size:13px; line-height:1.85; }
+  .meta { display:grid; grid-template-columns: 1fr 1fr; gap:10px; margin-top:4px; }
+  .meta div { padding:10px 12px; border-radius:12px; background:rgba(255,255,255,.045); border:1px solid rgba(160,214,255,.1); }
+  .meta dt { font-size:11px; color:var(--dim); margin:0 0 3px; }
+  .meta dd { margin:0; font-size:13px; color:#e3f3ff; word-break:break-all; }
+  .variants { margin-top:12px; display:flex; flex-direction:column; gap:8px; }
+  .variant { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:10px 12px; border-radius:12px; background:rgba(255,255,255,.045); border:1px solid rgba(160,214,255,.1); font-size:12.5px; color:var(--sub); }
+  .variant a { color:var(--accent); text-decoration:none; font-weight:600; }
+  .section { margin-top:16px; }
+  .disclaimer { font-size:12.5px; color:#b6d3e7; line-height:1.85; }
+  .disclaimer p { margin:0 0 8px; }
+  .foot { margin-top:22px; text-align:center; color:#6f96b2; font-size:11.5px; line-height:1.8; }
+  .foot a { color:#8fc9ea; }
+  code { font-family: ui-monospace,Menlo,Consolas,monospace; font-size:.92em; background:rgba(255,255,255,.08); padding:1px 5px; border-radius:5px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="ad" id="ad"><b>广告</b><span id="ad-text"></span><button id="ad-close" aria-label="关闭">×</button></div>
+
+  <header class="hero">
+    <img src="icon.png" alt="苦海阅读图标" />
+    <div>
+      <h1>苦海阅读</h1>
+      <p>联网阅读器 · 基于开源项目 Futon 二次开发 · 开箱即用内置源</p>
+      <div class="badges">
+        <span class="badge">GPL-3.0</span>
+        <span class="badge">Android 6.0+</span>
+        <span class="badge">包名 com.kuhai.reader</span>
+        <span class="badge" id="hero-ver">v10.0-kuhai.1</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="grid">
+    <section class="card">
+      <h2>下载安装</h2>
+      <div class="verline"><strong id="ver-name">v10.0-kuhai.1</strong><span id="ver-date">2026-12-17 · 构建版本</span></div>
+      <button class="dl-btn off" id="dl-btn" type="button" disabled>安装包待构建</button>
+      <p class="dl-note" id="dl-note">当前仓库尚未产出 APK：本机缺少 Android SDK 平台与构建工具。补齐环境后按 <code>BUILD_APK.md</code> 构建，将产物上传并把地址填入 <code>version.json</code> 的 <code>apkUrl</code>，本页即可下载。</p>
+      <div class="variants" id="variants"></div>
+    </section>
+
+    <section class="card">
+      <h2>更新内容</h2>
+      <ul class="changelog" id="changelog"><li>基于 Futon 10.0 的品牌化最小改造</li></ul>
+      <div class="meta section">
+        <div><dt>许可证</dt><dd id="m-license">GPL-3.0</dd></div>
+        <div><dt>最低系统</dt><dd id="m-min">Android 6.0 (API 23)</dd></div>
+        <div><dt>上游项目</dt><dd id="m-up">Futon 10.0</dd></div>
+        <div><dt>源码</dt><dd id="m-src">随工程仓库提供</dd></div>
+      </div>
+    </section>
+  </div>
+
+  <section class="card section">
+    <h2>免责声明与使用条款</h2>
+    <div class="disclaimer">
+      <p>本应用（苦海阅读）是基于开源项目 Futon 二次开发的阅读工具，遵循 GNU GPL-3.0 许可证。</p>
+      <p>本应用仅提供本地文件阅读与通用网络资源解析功能，不存储、制作或分发任何受版权保护的内容。应用内展示的在线内容均来自第三方站点，<strong>内容源由第三方提供，版权归原站点及原作者所有</strong>。</p>
+      <p>本应用仅供个人学习与阅读工具使用，请遵守所在地法律法规，支持正版阅读。</p>
+      <p>广告位默认关闭（<code>adEnabled=false</code>），不接入真实广告密钥；如启用由所选第三方广告组件提供，与本应用开发者无关。</p>
+    </div>
+  </section>
+
+  <p class="foot">
+    苦海阅读 · 开源地址与完整对应源码见工程仓库 <code>kuhai_reader_apk/</code>（GPL-3.0）<br/>
+    上游：<a href="https://github.com/AppFuton/Futon" rel="noopener" target="_blank">AppFuton/Futon</a> · 模板文件：version.json / ads.json
+  </p>
+</div>
+
+<script>
+(function () {
+  var FALLBACK_VERSION = {
+    latest: { versionName: '10.0-kuhai.1', versionCode: 100000, publishedAt: '2026-12-17', apkUrl: '', sizeBytes: 0, sha256: '', minAndroid: 'Android 6.0 (API 23)', changelog: ['基于 Futon 10.0（GPL-3.0）的品牌化最小改造', '应用名改为「苦海阅读」，包名 com.kuhai.reader，新图标与海洋蓝主题', '移除 Sentry 崩溃上报与相关入口，无第三方遥测', '关于页新增免责声明；内置源与扩展机制沿用上游'] },
+    variants: [], sourceCodeUrl: '', license: 'GPL-3.0',
+    upstream: { name: 'Futon', version: '10.0', commit: '4d801fa' }
+  };
+  var FALLBACK_ADS = { adEnabled: false, provider: 'none', testBannerText: '测试广告位 · 占位展示' };
+  var $ = function (id) { return document.getElementById(id); };
+  function txt(id, v) { if (v != null) $(id).textContent = v; }
+  function fmtSize(n) { return n > 0 ? (n / 1048576).toFixed(1) + ' MB' : ''; }
+
+  function renderVersion(v) {
+    var L = v.latest || FALLBACK_VERSION.latest;
+    txt('ver-name', 'v' + L.versionName);
+    txt('ver-date', (L.publishedAt || '') + (L.versionCode ? ' · 构建号 ' + L.versionCode : ''));
+    txt('hero-ver', 'v' + L.versionName);
+    txt('m-license', v.license || 'GPL-3.0');
+    txt('m-min', L.minAndroid || 'Android 6.0 (API 23)');
+    txt('m-up', (v.upstream && v.upstream.name ? v.upstream.name : 'Futon') + ' ' + (v.upstream && v.upstream.version ? v.upstream.version : '10.0') + (v.upstream && v.upstream.commit ? ' · ' + v.upstream.commit : ''));
+    txt('m-src', v.sourceCodeUrl || '随工程仓库提供');
+    if (Array.isArray(L.changelog) && L.changelog.length) {
+      $('changelog').innerHTML = L.changelog.map(function (x) { return '<li>' + String(x).replace(/[&<>]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]; }) + '</li>'; }).join('');
+    }
+    var btn = $('dl-btn'), note = $('dl-note');
+    if (L.apkUrl) {
+      btn.className = 'dl-btn'; btn.disabled = false; btn.textContent = '下载 APK' + (L.sizeBytes ? ' · ' + fmtSize(L.sizeBytes) : '');
+      btn.onclick = function () { window.location.href = L.apkUrl; };
+      note.textContent = '下载后请核对 SHA-256' + (L.sha256 ? '：' + L.sha256 : '（待维护者填写）') + '。首次安装需在系统中允许安装未知来源应用。';
+    } else {
+      btn.className = 'dl-btn off'; btn.disabled = true; btn.textContent = '安装包待构建';
+      note.textContent = '当前尚未产出 APK：本机缺少 Android SDK 平台与构建工具。补齐环境后按 BUILD_APK.md 构建，将产物上传并把地址填入 version.json 的 apkUrl，本页即可下载。';
+    }
+    var box = $('variants');
+    var list = Array.isArray(v.variants) ? v.variants : [];
+    box.innerHTML = list.map(function (it) {
+      var link = it.apkUrl ? '<a href="' + it.apkUrl + '">下载</a>' : '<span>待构建</span>';
+      return '<div class="variant"><span>' + String(it.label || it.abi || '通用版').replace(/[<>&]/g, '') + '</span>' + link + '</div>';
+    }).join('');
+  }
+
+  function renderAds(a) {
+    var on = !!(a.adEnabled && a.provider && a.provider !== 'none');
+    $('ad').classList.toggle('on', on);
+    if (on) $('ad-text').textContent = a.testBannerText || '测试广告位 · 占位展示';
+  }
+
+  $('ad-close').addEventListener('click', function () { $('ad').classList.remove('on'); });
+
+  renderVersion(FALLBACK_VERSION);
+  fetch('./version.json').then(function (r) { return r.ok ? r.json() : Promise.reject(); }).then(renderVersion).catch(function () {});
+  fetch('./ads.json').then(function (r) { return r.ok ? r.json() : Promise.reject(); }).then(renderAds).catch(function () {});
+})();
+</script>
+</body>
+</html>

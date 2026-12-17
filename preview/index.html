@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#071e3d" />
+  <meta name="description" content="苦海阅读 · Web/PWA 原型预览（基于 Futon 二次开发的 Android 阅读器）" />
+  <title>苦海阅读 · 预览</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/png" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="stage">
+    <div class="stage-note">苦海阅读 · Web/PWA 预览 <span>v10.0-kuhai.1 · GPL-3.0</span></div>
+
+    <div class="device" id="device">
+      <div class="app" id="app">
+        <!-- ===== 书架 ===== -->
+        <section class="view active" id="view-shelf" data-view="shelf">
+          <header class="topbar">
+            <div>
+              <div class="brand">
+                <span class="brand-mark" aria-hidden="true">
+                  <svg viewBox="0 0 40 40"><rect width="40" height="40" rx="11" fill="url(#bg1)"/><defs><linearGradient id="bg1" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#0a2e4f"/><stop offset="1" stop-color="#0e6e9e"/></linearGradient></defs><path d="M9 12c5-1.6 9-1.2 11 0v16c-2-1.2-6-1.6-11 0V12Z" fill="#fff"/><path d="M31 12c-5-1.6-9-1.2-11 0v16c2-1.2 6-1.6 11 0V12Z" fill="#fff"/><path d="M8 32c4-2 8 2 12 0s8-2 12 0" fill="none" stroke="#7fd4ff" stroke-width="2.2" stroke-linecap="round"/></svg>
+                </span>
+                <div>
+                  <h1>苦海阅读</h1>
+                  <p>内置源已就绪 · 本地可离线</p>
+                </div>
+              </div>
+            </div>
+            <div class="top-actions">
+              <span class="pill pill-live" title="沿用 Futon 内置源机制，不预置盗版源">内置源 1313+</span>
+            </div>
+          </header>
+
+          <div class="scroll" id="shelf-scroll">
+            <div id="continue-wrap"></div>
+            <div class="section-head">
+              <h2>我的书架</h2>
+              <span class="muted" id="shelf-count"></span>
+            </div>
+            <div class="shelf-grid" id="shelf-grid"></div>
+
+            <div class="import-card" id="import-card" role="button" tabindex="0">
+              <div class="import-ic">＋</div>
+              <div>
+                <strong>导入本地 TXT</strong>
+                <span>自动分章 · 仅在本机解析</span>
+              </div>
+              <input type="file" id="txt-file" accept=".txt,text/plain" hidden />
+            </div>
+            <p class="hint-line">预览演示：TXT 在浏览器本地解析；原生端另支持 EPUB / CBZ / PDF。</p>
+          </div>
+        </section>
+
+        <!-- ===== 书城 ===== -->
+        <section class="view" id="view-discover" data-view="discover">
+          <header class="topbar">
+            <div class="brand">
+              <div>
+                <h1>发现</h1>
+                <p>内置源 + 公版示例 · 无需导入书源</p>
+              </div>
+            </div>
+          </header>
+          <div class="scroll">
+            <label class="search-box">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+              <input id="search-input" type="search" placeholder="搜索书名、作者或标签" autocomplete="off" />
+              <button type="button" id="search-clear" class="search-clear" hidden aria-label="清空">×</button>
+            </label>
+            <div class="chips" id="source-chips"></div>
+            <div class="muted small" id="result-count"></div>
+            <div class="catalog-list" id="catalog-list"></div>
+            <p class="hint-line">内置源由 Futon 上游提供；公版示例用于离线演示。内容源由第三方提供，版权归原站点所有。</p>
+          </div>
+        </section>
+
+        <!-- ===== 我的 ===== -->
+        <section class="view" id="view-profile" data-view="profile">
+          <header class="topbar">
+            <div class="brand">
+              <div>
+                <h1>我的</h1>
+                <p>设置 · 广告占位 · 关于</p>
+              </div>
+            </div>
+          </header>
+          <div class="scroll">
+            <div class="profile-hero">
+              <img src="icon-192.png" alt="苦海阅读图标" width="64" height="64" />
+              <div>
+                <strong>苦海阅读</strong>
+                <span id="profile-version">v10.0-kuhai.1</span>
+                <span class="tiny">基于 Futon 10.0 · GPL-3.0 · 包名 com.kuhai.reader</span>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="row">
+                <div><strong>阅读主题</strong><span>翻页时可用主题</span></div>
+                <div class="seg" id="theme-seg">
+                  <button data-theme="paper" class="on">浅色</button>
+                  <button data-theme="sepia">护眼</button>
+                  <button data-theme="night">夜间</button>
+                  <button data-theme="amoled">深黑</button>
+                </div>
+              </div>
+              <div class="row">
+                <div><strong>漫画双页</strong><span>原生端支持单页 / 双页 / 竖向滚动</span></div>
+                <button class="switch" id="double-switch" role="switch" aria-checked="false"><i></i></button>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="row">
+                <div><strong>广告占位</strong><span id="ads-state">ads.json：adEnabled=false · provider=none</span></div>
+                <button class="switch" id="ads-switch" role="switch" aria-checked="false"><i></i></button>
+              </div>
+              <p class="card-note">仅预览开关：展示「测试广告位」banner，不请求广告网络、不遮挡内容、可随时关闭。原生端接入 uni-ad / AGD Pro 前须自行填真实占位并完成合规披露。</p>
+            </div>
+
+            <div class="card">
+              <button class="row link-row" id="disclaimer-toggle" aria-expanded="false">
+                <div><strong>免责声明与使用条款</strong><span>内容源由第三方提供，版权归原站点</span></div>
+                <span class="chev">⌄</span>
+              </button>
+              <div class="disclaimer" id="disclaimer-body" hidden>
+                <p>本应用（苦海阅读）是基于开源项目 Futon 二次开发的阅读工具，遵循 GNU GPL-3.0 许可证。</p>
+                <p>本应用仅提供本地文件阅读与通用网络资源解析功能，不存储、制作或分发任何受版权保护的内容。应用内展示的在线内容均来自第三方站点，内容源由第三方提供，版权归原站点及原作者所有。</p>
+                <p>本应用仅供个人学习与阅读工具使用，请遵守所在地法律法规，支持正版阅读。</p>
+                <p>广告位默认关闭（adEnabled=false），不接入真实广告密钥；如启用由所选第三方广告组件提供，与本应用开发者无关。</p>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="row">
+                <div><strong>开源许可与致谢</strong><span>GPL-3.0 · Futon / Kotatsu / Mihon 及其依赖</span></div>
+                <span class="tag">GPL-3.0</span>
+              </div>
+              <p class="card-note">完整源码随独立仓库 <code>kuhai_reader_apk/</code> 提供；版权归原作者所有，修改处已标注。</p>
+            </div>
+
+            <div class="card">
+              <div class="row">
+                <div><strong>构建状态</strong><span>本机缺少 Android 平台与构建工具，未产出 APK</span></div>
+                <span class="tag tag-warn">预览</span>
+              </div>
+              <p class="card-note">补齐 SDK 后按 <code>BUILD_APK.md</code> 执行 <code>./gradlew assembleDebug</code> 即可出包。</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 广告占位 -->
+        <div class="ad-banner" id="ad-banner" hidden>
+          <span class="ad-tag">测试</span>
+          <span id="ad-banner-text">测试广告位 · 占位展示</span>
+          <button type="button" id="ad-close" aria-label="关闭广告占位">×</button>
+        </div>
+
+        <!-- 底部导航 -->
+        <nav class="tabbar" id="tabbar">
+          <button class="tab on" data-tab="shelf"><span class="tab-ic"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M3.5 5.2c2.7-.9 4.8-.7 6.5 0v10.2c-1.7-.7-3.8-.9-6.5 0V5.2Z"/><path d="M16.5 5.2c-2.7-.9-4.8-.7-6.5 0v10.2c1.7-.7 3.8-.9 6.5 0V5.2Z"/></svg></span><span>书架</span></button>
+          <button class="tab" data-tab="discover"><span class="tab-ic"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M10 2.6l1.9 5.5 5.5 1.9-5.5 1.9L10 17.4l-1.9-5.5L2.6 10l5.5-1.9L10 2.6Z"/></svg></span><span>发现</span></button>
+          <button class="tab" data-tab="profile"><span class="tab-ic"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="10" cy="6.8" r="3.1"/><path d="M3.8 17c.6-3.5 3-5.2 6.2-5.2s5.6 1.7 6.2 5.2"/></svg></span><span>我的</span></button>
+        </nav>
+
+        <!-- ===== 书籍详情抽屉 ===== -->
+        <div class="sheet-mask" id="detail-mask" hidden>
+          <section class="sheet" id="detail-sheet" role="dialog" aria-modal="true" aria-label="书籍详情"></section>
+        </div>
+
+        <!-- ===== 阅读器 ===== -->
+        <section class="reader" id="reader" hidden data-theme="paper">
+          <header class="reader-top">
+            <button class="icon-btn" id="reader-back" aria-label="返回书架">‹</button>
+            <div class="reader-title" id="reader-title"></div>
+            <button class="icon-btn" id="reader-menu-btn" aria-label="阅读菜单">☰</button>
+          </header>
+
+          <div class="reader-stage" id="reader-stage">
+            <div class="reader-body" id="reader-body">
+              <div class="reader-text" id="reader-text"></div>
+              <div class="manga-pages" id="manga-pages" hidden></div>
+            </div>
+            <div class="tap-zone left" id="tap-prev" aria-label="上一页"></div>
+            <div class="tap-zone right" id="tap-next" aria-label="下一页"></div>
+          </div>
+
+          <footer class="reader-foot">
+            <span id="reader-pageinfo">1 / 1</span>
+            <div class="progress"><i id="reader-progress"></i></div>
+            <span id="reader-percent">0%</span>
+          </footer>
+
+          <!-- 阅读菜单 -->
+          <div class="reader-menu" id="reader-menu" hidden>
+            <div class="rm-top">
+              <button class="icon-btn" id="rm-close" aria-label="关闭菜单">‹</button>
+              <strong id="rm-title"></strong>
+              <button class="icon-btn" id="rm-bookmark" aria-label="书签">☆</button>
+            </div>
+            <div class="rm-body">
+              <div class="rm-chapter">
+                <button id="rm-prev-ch">上一章</button>
+                <button id="rm-toc">目录</button>
+                <button id="rm-next-ch">下一章</button>
+              </div>
+              <div class="rm-row">
+                <span>字号</span>
+                <div class="rm-font">
+                  <button id="font-minus">A－</button>
+                  <b id="font-val">18</b>
+                  <button id="font-plus">A＋</button>
+                </div>
+              </div>
+              <div class="rm-row">
+                <span>主题</span>
+                <div class="rm-themes" id="reader-themes">
+                  <button data-rtheme="paper" class="on">浅色</button>
+                  <button data-rtheme="sepia">护眼</button>
+                  <button data-rtheme="night">夜间</button>
+                  <button data-rtheme="amoled">深黑</button>
+                </div>
+              </div>
+              <div class="rm-row" id="rm-manga-row" hidden>
+                <span>排版</span>
+                <div class="rm-themes" id="rm-manga-mode">
+                  <button data-mode="single" class="on">单页</button>
+                  <button data-mode="double">双页</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 目录抽屉 -->
+          <div class="toc-mask" id="toc-mask" hidden>
+            <aside class="toc" id="toc">
+              <div class="toc-head">
+                <strong>目录</strong>
+                <button class="icon-btn" id="toc-close" aria-label="关闭目录">×</button>
+              </div>
+              <div class="toc-list" id="toc-list"></div>
+            </aside>
+          </div>
+        </section>
+
+        <!-- toast -->
+        <div class="toast" id="toast" hidden></div>
+      </div>
+    </div>
+
+    <p class="stage-foot">原生端：Kotlin · GPL-3.0 · 内置源 / 扩展仓库沿用 Futon · 本预览仅演示交互</p>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>

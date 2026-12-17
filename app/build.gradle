@@ -10,7 +10,6 @@ plugins {
 	id 'org.jetbrains.kotlin.plugin.serialization'
 	// enable if needed
 	// id 'dev.reformator.stacktracedecoroutinator'
-    id 'io.sentry.android.gradle' version '6.1.0'
     alias(libs.plugins.compose.compiler)
 }
 
@@ -26,11 +25,12 @@ android {
 	}
 
 	defaultConfig {
-		applicationId 'io.github.landwarderer.futon'
+		// 苦海阅读：设备/商店包名改为 com.kuhai.reader；代码 namespace 保留上游值以减少改动面
+		applicationId 'com.kuhai.reader'
 		minSdk = 23
 		targetSdk = 36
 		versionCode project.hasProperty('versionCode') ? project.property('versionCode').toInteger() : 100000
-        versionName project.hasProperty('versionName') ? project.property('versionName') : '10.0'
+        versionName project.hasProperty('versionName') ? project.property('versionName') : '10.0-kuhai.1'
         generatedDensities = []
 		testInstrumentationRunner 'io.github.landwarderer.futon.HiltTestRunner'
 		ksp {
@@ -58,21 +58,18 @@ android {
 	buildTypes {
 		debug {
 			applicationIdSuffix = '.debug'
-			buildConfigField "String", "SENTRY_DSN", '""'
 		}
 		release {
 			minifyEnabled true
 			shrinkResources true
 			proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
 			signingConfig signingConfigs.release
-			buildConfigField "String", "SENTRY_DSN", "\"${System.getenv('SENTRY_DSN') ?: ''}\""
 		}
 		nightly {
 			initWith release
 			matchingFallbacks = ['release']
 			applicationIdSuffix = '.nightly'
 			signingConfig signingConfigs.release
-			buildConfigField "String", "SENTRY_DSN", "\"${System.getenv('SENTRY_DSN') ?: ''}\""
 		}
 	}
 	buildFeatures {
@@ -234,7 +231,6 @@ dependencies {
 	implementation libs.konfetti.xml
 	implementation libs.konfetti.core
 	implementation libs.conscrypt.android
-	implementation libs.sentry.android
 
     implementation libs.compose.material3
     implementation libs.compose.foundation
@@ -271,23 +267,4 @@ dependencies {
 
 	androidTestImplementation libs.hilt.android.testing
 	kspAndroidTest libs.hilt.android.compiler
-}
-
-sentry {
-	org = "appfuton"
-	projectName = "android"
-	authToken = System.getenv('SENTRY_AUTH_TOKEN') ?: ''
-
-	// Disable all uploads 
-	includeSourceContext = false
-	autoUploadProguardMapping = false
-	autoUploadSourceContext = false
-	
-	// Disable instrumentation that causes manifest/UUID changes
-	tracingInstrumentation { enabled = false }
-	autoInstallation { enabled = false }
-	
-	// Disable telemetry and dependency reporting that cause non-deterministic builds
-	includeDependenciesReport = false
-	telemetry = false
 }

@@ -1,0 +1,19 @@
+{
+  "adEnabled": false,
+  "provider": "none",
+  "supportedProviders": ["none", "test", "uni-ad", "agd-pro"],
+  "adUnitIds": {
+    "banner": "",
+    "interstitial": "",
+    "native": "",
+    "splash": ""
+  },
+  "testBannerText": "测试广告位 · 占位展示，不请求任何广告网络",
+  "runtimePreviewKey": "kuhai_ads_preview_enabled",
+  "compliance": {
+    "forceClick": false,
+    "blockContent": false,
+    "collectPersonalData": false
+  },
+  "note": "占位配置：不包含任何真实广告 AppID、密钥或广告位 ID。默认 adEnabled=false，不展示广告；provider 可选 none / test / uni-ad / agd-pro（后两者接入前须自行完成 SDK 合规与隐私披露）。"
+}

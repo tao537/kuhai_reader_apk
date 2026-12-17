@@ -784,10 +784,6 @@ class AppSettings internal constructor(
 	val isStatsEnabled: Boolean
 		get() = prefs.getBoolean(KEY_STATS_ENABLED, false)
 
-	var isCrashAnalyticsEnabled: Boolean
-		get() = prefs.getBoolean(KEY_CRASH_ANALYTICS_ENABLED, false)
-		set(value) = prefs.edit { putBoolean(KEY_CRASH_ANALYTICS_ENABLED, value) }
-
 	var gitHubMirror: GitHubMirror
 		get() = prefs.getEnumValue(KEY_GITHUB_MIRROR, GitHubMirror.KEIYOUSHI)
 		set(value) = prefs.edit { putEnumValue(KEY_GITHUB_MIRROR, value) }
@@ -1150,7 +1146,6 @@ class AppSettings internal constructor(
 		const val KEY_DISCORD_RPC = "discord_rpc"
 		const val KEY_DISCORD_RPC_SKIP_NSFW = "discord_rpc_skip_nsfw"
 		const val KEY_DISCORD_TOKEN = "discord_token"
-		const val KEY_CRASH_ANALYTICS_ENABLED = "crash_analytics_enabled"
 		const val KEY_GITHUB_MIRROR = "github_mirror"
 
 		const val KEY_DOWNLOAD_OFF_PEAK_START = "download_off_peak_start"

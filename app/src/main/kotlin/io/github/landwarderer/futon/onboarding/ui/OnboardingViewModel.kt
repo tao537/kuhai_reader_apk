@@ -74,9 +74,6 @@ class OnboardingViewModel internal constructor(
 	private val _enabledSourcesCount = MutableStateFlow(0)
 	val enabledSourcesCount: StateFlow<Int> = _enabledSourcesCount.asStateFlow()
 
-	private val _isCrashReportingEnabled = MutableStateFlow(settings.isCrashAnalyticsEnabled)
-	val isCrashReportingEnabled: StateFlow<Boolean> = _isCrashReportingEnabled.asStateFlow()
-
 	init {
 		updateJob = launchJob(ioDispatcher) {
 			val contentTypes = allSources.mapSortedByCount { it.contentType }
@@ -150,11 +147,6 @@ class OnboardingViewModel internal constructor(
 		}
 		types.value = snapshot.copy(selectedItems = updated)
 		enqueueCommit()
-	}
-
-	fun setCrashReportingEnabled(isEnabled: Boolean) {
-		settings.isCrashAnalyticsEnabled = isEnabled
-		_isCrashReportingEnabled.value = isEnabled
 	}
 
 	suspend fun awaitPendingSetup() {

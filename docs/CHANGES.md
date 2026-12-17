@@ -1,0 +1,64 @@
+# 改动清单（相对上游 Futon `4d801fa`）
+
+> 生成时间：2026-12-18 · 分支 `kuhai` · 基线：`AppFuton/Futon@4d801fa`（v10.0, `devel`）
+> GPL-3.0 要求标注修改；本文件逐项记录本次最小改造。
+
+## 1. 构建 / 包信息
+
+| 文件 | 改动 |
+|---|---|
+| `app/build.gradle` | `applicationId` `io.github.landwarderer.futon` → `com.kuhai.reader`；默认 `versionName` `10.0` → `10.0-kuhai.1`（versionCode 仍 100000）；移除 Sentry Gradle 插件、`SENTRY_DSN` buildConfigField（debug/release/nightly）、`libs.sentry.android` 依赖、`sentry { }` 配置块。**namespace 保留 `io.github.landwarderer.futon`** 以减少跨模块改动面（R/BuildConfig 包名不变，不影响设备包名）。 |
+| `gradle/libs.versions.toml` | 移除 `sentry` 版本与 `sentry-android` 依赖声明 |
+| `.gitignore` | 追加 `/dist/`、`/keystore/`、`*.keystore` |
+
+## 2. 遥测与相关入口（彻底移除，非关闭）
+
+| 文件 | 改动 |
+|---|---|
+| `app/src/main/AndroidManifest.xml` | 删除 4 条 `io.sentry.*` meta-data |
+| `.../core/BaseApp.kt` | 移除 `BuildConfig` import、`if (settings.isCrashAnalyticsEnabled) initializeSentry()`、`initializeSentry()` 与 `SentryException.isHttpError()` |
+| `.../core/prefs/AppSettings.kt` | 移除 `isCrashAnalyticsEnabled` 属性与 `KEY_CRASH_ANALYTICS_ENABLED` 常量 |
+| `app/src/main/res/xml/pref_services.xml` | 移除「崩溃报告」SwitchPreference |
+| `app/src/main/res/layout/item_onboarding_page.xml` | 移除引导页 Setup 页中的崩溃上报开关布局块 |
+| `.../onboarding/ui/OnboardingActivity.kt` | 移除 `onCrashReportingChanged` 回调、`combine` 中的崩溃上报流、`SetupUiState.isCrashReportingEnabled` |
+| `.../onboarding/ui/OnboardingViewModel.kt` | 移除 `_isCrashReportingEnabled` 与 `setCrashReportingEnabled()` |
+| `.../onboarding/ui/OnboardingAdapter.kt` | 移除构造参数、字段、`updateSetupState` 参数与绑定逻辑 |
+
+> 结果：工程中不再包含 Sentry SDK、DSN 或崩溃上报入口；其余遥测类依赖（若有）保持上游默认，未新增任何统计/上报。
+
+## 3. 品牌化
+
+| 文件 | 改动 |
+|---|---|
+| `app/src/main/res/values/strings.xml` | `app_name` → `苦海阅读`；品牌词 `Futon` → `苦海阅读`（13 处）；追加免责声明 3 条字符串 |
+| `app/src/main/res/values-zh-rCN/strings.xml`、`values-zh-rTW/strings.xml` | 品牌词替换；追加对应免责声明字符串 |
+| `app/src/main/res/mipmap-{m,h,xh,xxh,xxxh}dpi/ic_launcher*.webp`（20 个） | 替换为新绘「海浪上的翻开书本」图标：legacy 方形 / 圆形 / 自适应前景 / 单色 |
+| `app/src/main/res/values/ic_launcher_background.xml`、`values/colors.xml` | 图标背景 `#222222` → `#0A2E4F`；新增 `kuhai_splash_bg` `#071E3D`；`launcher_background` 同步 |
+| `app/src/main/res/drawable/ic_splash_kuhai.xml`（新增） | 启动页矢量图标（书 + 海浪 + 书本文字线） |
+| `app/src/main/res/values-v31/themes.xml`、`values-night-v31/themes.xml` | `windowSplashScreenAnimatedIcon` `@drawable/avd_splash` → `@drawable/ic_splash_kuhai`；`windowSplashScreenBackground` 动态色 → `@color/kuhai_splash_bg` |
+| `app/src/main/res/values/colors_futon.xml`、`values-night/colors_futon.xml` | 默认 M3 日/夜色板整体改为海洋蓝体系（保留 `futon_*` 键名） |
+| `futon.png`、`futonmono.png` | 替换为 500px 新图标源图 |
+| `branding/`（新增） | `ic_kuhai_1024.png`、`ic_kuhai_round_512.png`、`ic_kuhai_foreground_432.png` |
+
+> 未改动 `avd_splash.xml` 等上游资源文件本身，仅解除主题引用（保留可回溯）。
+
+## 4. 免责声明（关于页）
+
+| 文件 | 改动 |
+|---|---|
+| `app/src/main/res/xml/pref_about.xml` | 版本号下方新增「免责声明与使用条款」Preference（key `about_disclaimer`） |
+| `.../settings/about/AboutSettingsFragment.kt` | 新增 `MaterialAlertDialogBuilder` 弹窗展示 `disclaimer_body`；新增 companion 常量 `KEY_ABOUT_DISCLAIMER` |
+| `values*/strings.xml` | `disclaimer_title` / `disclaimer_summary` / `disclaimer_body` |
+
+## 5. 新增文件（不改上游逻辑）
+
+- `ads.json`、`version.json`、`reader-download/{index.html,icon.png,version.json,ads.json}`
+- `preview/{index.html,style.css,app.js,manifest.webmanifest,sw.js,icon-192.png,icon-512.png}`
+- `BUILD_APK.md`、`README.md`（重写；上游 README 另存 `README.upstream.md`）、`NOTICE.md`、`docs/{CHANGES.md,DISCLAIMER.md}`
+- `scripts/build_apk.sh`
+
+## 6. 明确未改
+
+- 书源解析（`kotatsu-parsers-redo`）、内置轻小说源、扩展仓库机制、书架 / 阅读器 / 下载 / 同步 / 备份等业务代码
+- `LICENSE` 全文、上游版权声明、`README.upstream.md`
+- 未编译验证：本机缺 Android SDK 平台与构建工具，未执行 Gradle 构建（见 `BUILD_APK.md`）；已对修改的 16 个 XML 做良构性校验全部通过，JS 预览已实测通过。

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <string name="app_name" translatable="false">Futon</string>
+    <string name="app_name" translatable="false">苦海阅读</string>
     <string name="local_storage">Local storage</string>
     <string name="favourites">Favorites</string>
     <string name="history">History</string>
@@ -133,12 +133,12 @@
     <string name="enter_password">Enter password</string>
     <string name="wrong_password">Wrong password</string>
     <string name="protect_application">Protect the app</string>
-    <string name="protect_application_summary">Ask for password when starting Futon</string>
+    <string name="protect_application_summary">Ask for password when starting 苦海阅读</string>
     <string name="repeat_password">Repeat the password</string>
     <string name="passwords_mismatch">Mismatching passwords</string>
     <string name="about">About</string>
     <string name="app_version">Version %s</string>
-    <string name="check_for_updates">Check for updates: This checks for newer GitHub release. If you installed Futon from a store, better use the store\'s client for this.</string>
+    <string name="check_for_updates">Check for updates: This checks for newer GitHub release. If you installed 苦海阅读 from a store, better use the store\'s client for this.</string>
     <string name="no_update_available">No updates available</string>
     <string name="right_to_left">Right-to-left</string>
     <string name="create_category">New category</string>
@@ -335,7 +335,7 @@
     <string name="import_completed_hint">You can delete the original file from storage to save space</string>
     <string name="import_will_start_soon">Import will start soon</string>
     <string name="feed">Feed</string>
-    <string name="manga_error_description_pattern">Error details:&lt;br&gt;&lt;tt&gt;%1$s&lt;/tt&gt;&lt;br&gt;&lt;br&gt;1. Try to &lt;a href="%2$s"&gt;open manga in a web browser&lt;/a&gt; to ensure it is available on its source&lt;br&gt;2. Make sure you are using the &lt;a href="futon://about"&gt;latest version of Futon&lt;/a&gt;&lt;br&gt;3. If it is available, send an error report to the developers.</string>
+    <string name="manga_error_description_pattern">Error details:&lt;br&gt;&lt;tt&gt;%1$s&lt;/tt&gt;&lt;br&gt;&lt;br&gt;1. Try to &lt;a href="%2$s"&gt;open manga in a web browser&lt;/a&gt; to ensure it is available on its source&lt;br&gt;2. Make sure you are using the &lt;a href="futon://about"&gt;latest version of 苦海阅读&lt;/a&gt;&lt;br&gt;3. If it is available, send an error report to the developers.</string>
     <string name="history_shortcuts">Show recent manga shortcuts</string>
     <string name="history_shortcuts_summary">Make recent manga available by long pressing on application icon</string>
     <string name="reader_control_ltr_summary">Do not adjust the page switching direction to the reader mode, e. g. pressing the right key always switches to the next page. This option affects only hardware input devices</string>
@@ -674,7 +674,7 @@
     <string name="show_pages_thumbs">Show pages thumbnails</string>
     <string name="show_pages_thumbs_summary">Enable the \"Pages\" tab on the details screen</string>
     <string name="error_no_data_received">No data was received from server</string>
-    <string name="unsupported_backup_message">Please select a proper Futon backup file</string>
+    <string name="unsupported_backup_message">Please select a proper 苦海阅读 backup file</string>
     <string name="list_ellipsize_pattern" translatable="false">(+%d)</string>
     <!-- Short hours format pattern -->
     <string name="hours_short">%d h</string>
@@ -733,8 +733,8 @@
     <string name="chapters_read">Chapters read</string>
     <string name="chapters_left">Chapters left</string>
     <string name="external_source">External/plugin</string>
-    <string name="plugin_incompatible">Incompatible plugin or internal error. Make sure you are using the latest version of the plugin and Futon</string>
-    <string name="plugin_incompatible_with_cause">Plugin error: %s\n Make sure you are using the latest version of the plugin and Futon</string>
+    <string name="plugin_incompatible">Incompatible plugin or internal error. Make sure you are using the latest version of the plugin and 苦海阅读</string>
+    <string name="plugin_incompatible_with_cause">Plugin error: %s\n Make sure you are using the latest version of the plugin and 苦海阅读</string>
     <string name="connection_ok">Connection is OK</string>
     <string name="invalid_proxy_configuration">Invalid proxy configuration</string>
     <string name="show_quick_filters">Show quick filters</string>
@@ -840,7 +840,7 @@
     <string name="send_backups_telegram">Send backups in Telegram</string>
     <string name="test_connection">Test connection</string>
     <string name="telegram_chat_id_summary">Enter the chat ID where backups should be sent</string>
-    <string name="open_telegram_bot_summary">Press to open chat with Futon Backup Bot</string>
+    <string name="open_telegram_bot_summary">Press to open chat with 苦海阅读 Backup Bot</string>
     <string name="clear_database">Clear database</string>
     <string name="clear_database_summary">Delete information about manga that is not used</string>
     <string name="enable_all_sources">Enable all manga sources</string>
@@ -872,10 +872,10 @@
     <string name="search_disabled_sources">Search through disabled sources</string>
     <string name="error_details">Error details</string>
     <string name="error_disclaimer_manga">Try to open manga in a web browser to ensure it is available on its source.</string>
-    <string name="error_disclaimer_app_outdated">It looks like your version of Futon is out of date. Please install the latest version to get all available fixes.</string>
+    <string name="error_disclaimer_app_outdated">It looks like your version of 苦海阅读 is out of date. Please install the latest version to get all available fixes.</string>
     <string name="error_disclaimer_report">You can submit a bug report to the developers. This will help us investigate and fix the issue.</string>
     <string name="link_to_manga_on_s">Link to manga on %s</string>
-    <string name="link_to_manga_in_app">Link to manga in Futon</string>
+    <string name="link_to_manga_in_app">Link to manga in 苦海阅读</string>
     <string name="clear_browser_data">Clear browser data</string>
     <string name="clear_browser_data_summary">Clear browser data such as cache and cookies. Warning: Authorization in manga sources may become invalid</string>
     <string name="no_write_permission_to_file">Does not have permission to write a file</string>
@@ -926,7 +926,7 @@
     <string name="discord_token_hint">Paste your Discord Token here</string>
     <string name="discord_rpc_summary">Show your reading status on Discord</string>
     <string name="obtain">Obtain</string>
-    <string name="discord_rpc_description">Reading on Futon - a manga and light novel reader</string>
+    <string name="discord_rpc_description">Reading on 苦海阅读 - a manga and light novel reader</string>
     <string name="reading_s">Reading %s</string>
     <string name="read_on_s">Read on %s</string>
     <string name="rpc_skip_nsfw_summary">Do not use RPC for adult content</string>
@@ -1027,7 +1027,7 @@
     <string name="onboarding_back">Back</string>
     <string name="onboarding_get_started">Get Started</string>
     <string name="onboarding_page1_badge">FREE &amp; OPEN SOURCE</string>
-    <string name="onboarding_page1_title">Welcome to Futon</string>
+    <string name="onboarding_page1_title">Welcome to 苦海阅读</string>
     <string name="onboarding_page1_subtitle">A free manga and light novel reader for Android.</string>
     <string name="onboarding_page1_feature1">Ad-free, fast, and battery-friendly reading</string>
     <string name="onboarding_page1_feature2">Offline downloads &amp; background chapter updates</string>
@@ -1057,7 +1057,7 @@
     <string name="onboarding_page4_feature2">Organize favorites into custom categories</string>
     <string name="onboarding_page4_feature3">Tap Get Started below to open your library</string>
     <string name="about_onboarding">Replay Intro Walkthrough</string>
-    <string name="about_onboarding_summary">Learn how to use Futon, dual modes, and source extensions</string>
+    <string name="about_onboarding_summary">Learn how to use 苦海阅读, dual modes, and source extensions</string>
     <string name="spotlight_switcher_tag">Use this to switch between manga and novels</string>
     <string name="spotlight_switcher_got_it">Got it</string>
     <string name="e_ink">E-Ink</string>
@@ -1276,4 +1276,7 @@
     <string name="sync_recovery_restore_action">Restore</string>
     <string name="sync_recovery_restore_missing_inputs">Select both files and enter your recovery code.</string>
     <string name="sync_recovery_restored">Vault restored from recovery kit</string>
+    <string name="disclaimer_title">免责声明与使用条款</string>
+    <string name="disclaimer_summary">内容源由第三方提供，版权归原站点；仅供个人学习与阅读工具使用</string>
+    <string name="disclaimer_body">本应用（苦海阅读）是基于开源项目 Futon 二次开发的阅读工具，遵循 GNU GPL-3.0 许可证。\n\n本应用仅提供本地文件阅读与通用网络资源解析功能，不存储、制作或分发任何受版权保护的内容。应用内展示的在线内容均来自第三方站点，内容源由第三方提供，版权归原站点及原作者所有。\n\n本应用仅供个人学习与阅读工具使用，请遵守所在地法律法规，支持正版阅读。\n\n广告位默认关闭（adEnabled=false），不接入真实广告密钥；如启用由所选第三方广告组件提供，与本应用开发者无关。</string>
 </resources>

@@ -9,6 +9,13 @@
 		android:persistent="false" />
 
 	<Preference
+		android:key="about_disclaimer"
+		android:persistent="false"
+		android:summary="@string/disclaimer_summary"
+		android:title="@string/disclaimer_title"
+		app:allowDividerAbove="true" />
+
+	<Preference
 		android:key="about_onboarding"
 		android:persistent="false"
 		android:summary="@string/about_onboarding_summary"

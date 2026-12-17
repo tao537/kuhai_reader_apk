@@ -29,7 +29,6 @@ class OnboardingAdapter(
 	private val onBackupClick: () -> Unit,
 	private val onSyncClick: () -> Unit,
 	private val onDirectoriesClick: () -> Unit,
-	private val onCrashReportingChanged: (Boolean) -> Unit,
 	private val onLocaleChecked: (Locale, Boolean) -> Unit,
 	private val onTypeChecked: (ContentType, Boolean) -> Unit,
 ) : RecyclerView.Adapter<OnboardingAdapter.PageViewHolder>() {
@@ -37,18 +36,15 @@ class OnboardingAdapter(
 	private var localesState: FilterProperty<Locale>? = null
 	private var typesState: FilterProperty<ContentType>? = null
 	private var enabledSourcesCount: Int = 0
-	private var isCrashReportingEnabled: Boolean = false
 
 	fun updateSetupState(
 		locales: FilterProperty<Locale>,
 		types: FilterProperty<ContentType>,
 		enabledSourcesCount: Int,
-		isCrashReportingEnabled: Boolean,
 	) {
 		this.localesState = locales
 		this.typesState = types
 		this.enabledSourcesCount = enabledSourcesCount
-		this.isCrashReportingEnabled = isCrashReportingEnabled
 		val setupIndex = pages.indexOfFirst { it.isSetupPage }
 		if (setupIndex >= 0) {
 			notifyItemChanged(setupIndex, PAYLOAD_SETUP)
@@ -182,12 +178,6 @@ class OnboardingAdapter(
 				enabledSourcesCount,
 				enabledSourcesCount,
 			)
-
-			binding.switchCrashReporting.setOnCheckedChangeListener(null)
-			binding.switchCrashReporting.isChecked = isCrashReportingEnabled
-			binding.switchCrashReporting.setOnCheckedChangeListener { _, isChecked ->
-				onCrashReportingChanged(isChecked)
-			}
 
 			val context = itemView.context
 			localesState?.let { value ->

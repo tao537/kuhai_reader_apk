@@ -1695,12 +1695,6 @@
 
 		</activity-alias>
 
-	
-    <meta-data android:name="io.sentry.auto-init" android:value="false" />
-    <meta-data android:name="io.sentry.send-default-pii" android:value="false" />
-    <meta-data android:name="io.sentry.attach-view-hierarchy" android:value="true" />
-    <meta-data android:name="io.sentry.traces.sample-rate" android:value="0.2" />
-
 </application>
 
 </manifest>

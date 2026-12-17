@@ -1,0 +1,35 @@
+{
+  "appName": "苦海阅读",
+  "packageName": "com.kuhai.reader",
+  "latest": {
+    "versionName": "10.0-kuhai.1",
+    "versionCode": 100000,
+    "publishedAt": "2026-12-17",
+    "apkUrl": "",
+    "sizeBytes": 0,
+    "sha256": "",
+    "minAndroid": "Android 6.0 (API 23)",
+    "changelog": [
+      "基于 Futon 10.0（GPL-3.0）进行品牌化最小改造",
+      "应用名改为「苦海阅读」，包名 com.kuhai.reader，新图标与海洋蓝主题",
+      "移除 Sentry 崩溃上报与相关入口，无第三方遥测",
+      "关于页新增免责声明；内置源与扩展机制沿用上游"
+    ]
+  },
+  "variants": [
+    {
+      "label": "通用版（universal）",
+      "abi": "universal",
+      "apkUrl": ""
+    }
+  ],
+  "sourceCodeUrl": "",
+  "license": "GPL-3.0",
+  "upstream": {
+    "name": "Futon",
+    "repo": "https://github.com/AppFuton/Futon",
+    "version": "10.0",
+    "commit": "4d801fa"
+  },
+  "note": "reader-download 独立部署用副本，与根目录 version.json 保持一致；apkUrl 待构建后填写。"
+}

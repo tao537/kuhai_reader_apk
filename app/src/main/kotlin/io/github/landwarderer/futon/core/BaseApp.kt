@@ -9,7 +9,6 @@ import androidx.hilt.work.HiltWorkerFactory
 import androidx.room.InvalidationTracker
 import androidx.work.Configuration
 import dagger.hilt.android.HiltAndroidApp
-import io.github.landwarderer.futon.BuildConfig
 import io.github.landwarderer.futon.core.db.MangaDatabase
 import io.github.landwarderer.futon.core.os.AppValidator
 import io.github.landwarderer.futon.core.prefs.AppSettings
@@ -72,10 +71,7 @@ open class BaseApp : Application(), Configuration.Provider {
 		PlatformRegistry.applicationContext = this // TODO replace with OkHttp.initialize
 		settings.checkAppUpdate()
 		AppCompatDelegate.setDefaultNightMode(settings.theme)
-		// Initialize Sentry only if user has opted in
-		if (settings.isCrashAnalyticsEnabled) {
-			initializeSentry()
-		}
+		// 苦海阅读：已移除 Sentry 崩溃上报（无第三方遥测）
 		// TLS 1.3 support for Android < 10
 		if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
 			Security.insertProviderAt(Conscrypt.newProvider(), 1)
@@ -108,35 +104,4 @@ open class BaseApp : Application(), Configuration.Provider {
 		}
 	}
 
-	private fun initializeSentry() {
-		try {
-			io.sentry.android.core.SentryAndroid.init(this) { options ->
-				// DSN is read from BuildConfig which gets it from SENTRY_DSN environment variable
-				// Only set if DSN is provided (non-empty)
-				if (BuildConfig.SENTRY_DSN.isNotEmpty()) {
-					options.dsn = BuildConfig.SENTRY_DSN
-					options.isEnableAutoSessionTracking = true
-					options.environment = if (BuildConfig.DEBUG) "debug" else "production"
-				}
-				options.beforeSend = io.sentry.SentryOptions.BeforeSendCallback { event, _ ->
-					val exceptions = event.exceptions
-					if (exceptions != null && exceptions.any { it.isHttpError() }) null else event
-				}
-			}
-		} catch (e: Exception) {
-			// Log error but don't crash if Sentry initialization fails
-			e.printStackTrace()
-		}
-	}
-
-	private fun io.sentry.protocol.SentryException.isHttpError(): Boolean {
-		val name = type ?: return false
-		return name == "HttpException" ||
-			name.endsWith(".HttpException") ||
-			name == "SentryHttpClientException" ||
-			name == "SocketTimeoutException" ||
-			name == "UnknownHostException" ||
-			name == "ConnectException" ||
-			name == "SSLException"
-	}
 }

@@ -1,189 +1,147 @@
-<div align="center">
+# 苦海阅读（kuhai_reader_apk）
 
-**Futon is a free and open-source manga and light novel reader for Android with built-in online content sources.**
-
-![Android 6.0](https://img.shields.io/badge/android-6.0+-brightgreen) [![Sources count](https://img.shields.io/badge/dynamic/yaml?url=https%3A%2F%2Fraw.githubusercontent.com%2FKotatsu-Redo%2Fkotatsu-parsers-redo%2Frefs%2Fheads%2Fmaster%2F.github%2Fsummary.yaml&query=total&label=manga%20sources&color=%23E9321C)](https://github.com/Kotatsu-Redo/kotatsu-parsers-redo) [![License](https://img.shields.io/github/license/AppFuton/Futon)](https://github.com/AppFuton/Futon/blob/devel/LICENSE) [![GitHub Release](https://img.shields.io/github/v/release/appfuton/futon?sort=date&display_name=tag&style=flat&link=https%3A%2F%2Fgithub.com%2FAppFuton%2FFuton%2Freleases%2Flatest)](https://github.com/AppFuton/Futon/releases/latest) [![IzzyOnDroid Yearly Downloads](https://img.shields.io/badge/dynamic/json?url=https://dlstats.izzyondroid.org/iod-stats-collector/stats/basic/yearly/rolling.json&query=$.['io.github.landwarderer.futon']&label=IzzyOnDroid%20yearly%20downloads)](https://apt.izzysoft.de/packages/io.github.landwarderer.futon) [![F-Droid Version](https://img.shields.io/badge/F--Droid-%2311AB00.svg?logo=f-droid&logoColor=white)](https://f-droid.org/en/packages/io.github.landwarderer.futon/) [![Open Source Helpers](https://www.codetriage.com/appfuton/futon/badges/users.svg)](https://www.codetriage.com/appfuton/futon) [![Discord](https://img.shields.io/discord/1452862077134700628)
-](https://discord.gg/9sqBHXhwzz)
-
-
-### Main Features
-
-<div align="left">
-
-* Online [manga catalogues](https://github.com/Kotatsu-Redo/kotatsu-parsers-redo) (with 1,300+ manga sources)
-* 13 built-in online light novel sources
-* Dual reading mode with switching between Manga and Light Novel modes
-* Support for third-party Tachiyomi and Mihon extension repositories
-* Search manga and novels by name, genres and more filters
-* Favorites organized by user-defined categories, plus pinned favorites and quick filters
-* Reading history (Recent, Calendar, Shelf, Wheel, List), bookmarks, and incognito mode
-* Download manga and novels for offline reading; CBZ archives, EPUB books, and local PDF files are supported
-* Standard, Webtoon, and double-page manga reader with gesture controls, E-Ink page-change flash, and JPEG XL / AVIF support
-* Dedicated light novel reader with custom typography, font styling, and reading themes (Light, Sepia, Dark, AMOLED)
-* Dedicated vertical PDF reader with memory-aware caching and smooth page controls
-* Material You UI with layouts for phones, tablets, and desktop, custom theme import, and configurable navigation bar dock styles
-* Source presets and cross-source title migration preserving reading history and statistics
-* Notifications about new chapters with updates feed, Updates Map, and recommendations (with filters)
-* Integration with manga tracking services: Shikimori, AniList, MyAnimeList, Kitsu
-* Password / fingerprint-protected access to the app
-* Zero-knowledge encrypted sync across devices (Argon2id + AES-256-GCM) with self-hosting support, plus local backups
-* Support for older devices running Android 6.0+
-
-</div>
-<div align="left">
-
-## Development Setup
-
-### Prerequisites
-
-- **JDK 17** (recommended: [Temurin](https://adoptium.net/temurin/releases/) distribution)
-- **Android SDK** (compile SDK 36, build tools 36.0.0, minimum SDK 23)
-- **Android Studio** (recommended) or Android SDK command-line tools
-
-### Building the Project
-
-1. **Clone the repository:**
-   ```bash
-   git clone https://github.com/AppFuton/Futon.git
-   cd Futon
-   ```
-
-2. **Build debug APK:**
-   ```bash
-   ./gradlew assembleDebug
-   ```
-   Output: `app/build/outputs/apk/debug/app-debug.apk`
-
-3. **Build release APK:**
-   ```bash
-   ./gradlew assembleRelease
-   ```
-   Output: `app/build/outputs/apk/release/app-release.apk`
-   
-   *Note: Requires keystore setup via environment variables or `local.properties`*
-
-4. **Build nightly APK:**
-   ```bash
-   ./gradlew assembleNightly
-   ```
-   Output: `app/build/outputs/apk/nightly/app-nightly.apk`
-
-### Running Tests
-
-- **Unit tests:**
-  ```bash
-  ./gradlew test
-  ```
-
-- **Instrumented tests:**
-  ```bash
-  ./gradlew connectedDebugAndroidTest
-  ```
-
-### Code Quality
-
-- **Lint check:**
-  ```bash
-  ./gradlew lint
-  ```
-
-- **Full check (lint + tests):**
-  ```bash
-  ./gradlew check
-  ```
-
-For detailed contribution guidelines, see [CONTRIBUTING.md](./CONTRIBUTING.md).
-</div>
-### In-App Screenshots
-
-<div align="center">
-    <img src="./metadata/en-US/images/phoneScreenshots/1.png" alt="Mobile view" width="250"/>
-    <img src="./metadata/en-US/images/phoneScreenshots/2.png" alt="Mobile view" width="250"/>
-    <img src="./metadata/en-US/images/phoneScreenshots/3.png" alt="Mobile view" width="250"/>
-    <img src="./metadata/en-US/images/phoneScreenshots/4.png" alt="Mobile view" width="250"/>
-    <img src="./metadata/en-US/images/phoneScreenshots/5.png" alt="Mobile view" width="250"/>
-    <img src="./metadata/en-US/images/phoneScreenshots/6.png" alt="Mobile view" width="250"/>
-</div>
-
-<br>
-
-<div align="center">
-    <img src="./metadata/en-US/images/tenInchScreenshots/1.png" alt="Tablet view" width="400"/>
-    <img src="./metadata/en-US/images/tenInchScreenshots/2.png" alt="Tablet view" width="400"/>
-</div>
-
-### Downloads
-
-[<img src="https://gitlab.com/IzzyOnDroid/repo/-/raw/master/assets/IzzyOnDroidButtonGreyBorder_nofont.png" height="80" alt="Get it at IzzyOnDroid">](https://apt.izzysoft.de/packages/io.github.landwarderer.futon)
-[<img src="https://f-droid.org/badge/get-it-on.png"
-    alt="Get it on F-Droid"
-    height="80">](https://f-droid.org/packages/io.github.landwarderer.futon)
-
-### Localization
-Help us by translating
-
-<a href="https://hosted.weblate.org/engage/futon/"><img src="https://hosted.weblate.org/widget/futon/open-graph.png" width="500"></a>
-<a href="https://hosted.weblate.org/engage/futon/"><img src="https://hosted.weblate.org/widget/futon/horizontal-auto.svg" width="500"></a>
-
-### Contributing
-
-<br>
-
-**📌 Pull requests are welcome. See [CONTRIBUTING.md](./CONTRIBUTING.md) for guidelines.**
-
-### Community
-
-Join our Discord for support, discussion, and announcements: https://discord.gg/9sqBHXhwzz
-
-### Certificate fingerprints
-
-```plaintext
-EF:48:B2:2E:F2:C5:40:45:53:1F:6E:76:00:C2:7E:C3:D0:3B:71:22:1E:0B:05:FF:B6:8E:33:57:CF:8E:4D:40
-```
-
-### License
-
-[![GNU GPLv3 Image](https://www.gnu.org/graphics/gplv3-127x51.png)](http://www.gnu.org/licenses/gpl-3.0.en.html)
-
-<div align="left">
-
-You may copy, distribute and modify the software as long as you track changes/dates in source files. Any modifications
-to or software including (via compiler) GPL-licensed code must also be made available under the GPL along with build &
-install instructions.
-
-</div>
-
-### DMCA disclaimer
-
-<div align="left">
-
-The developers of this application do not have any affiliation with the content available in the app and does not store
-or distribute any content. This application should be considered a web browser, all content that can be found using this
-application is freely available on the Internet. All DMCA takedown requests should be sent to the owners of the website
-where the content is hosted.
-
-</div>
+> 基于开源项目 **Futon 10.0**（`AppFuton/Futon`，GPL-3.0，commit `4d801fa`）进行**品牌化最小改造**的 Android 联网阅读器工程。
+> 保留上游开箱即用的内置源机制（1300+ 漫画源 + 13 个轻小说源 + Tachiyomi/Mihon 扩展仓库），不预置、不硬编码任何盗版或成人源。
 
 ---
 
-### Acknowledgments
+## 一、当前状态（2026-12-18 00:10）
 
-<div align="left">
+| 项 | 状态 | 说明 |
+|---|---|---|
+| 上游源码 | ✅ 已拉取 | 独立 git 仓库，分支 `kuhai`，远端仅保留 `upstream` 引用，不混入主站仓库 |
+| 品牌化最小改造 | ✅ 已完成 | 应用名 / 包名 / 图标 / 启动页 / 主题色 / 免责声明 / 移除 Sentry |
+| 配置模板 | ✅ 已就位 | `ads.json`、`version.json`、`reader-download/` |
+| Web/PWA 预览 | ✅ 可运行 | `preview/index.html`（书架 / 发现 / 阅读器 / 漫画 / 我的） |
+| APK 构建 | ❌ 未产出 | 本机缺 Android SDK `platforms;android-36`、`build-tools;36.0.0` 与 Gradle 9.3.1；按指令**不下载大 SDK**，见 `BUILD_APK.md` |
+| 真机验收 | ⏳ 待人工 | 需补环境出包后安装实测（清单见 `BUILD_APK.md` 第六节） |
+| 发布 / 上架 | ⛔ 未做 | 未登录任何第三方、未上传任何商店、未接真实广告密钥 |
 
-**Futon is built upon the exceptional work of the [Kotatsu](https://github.com/KotatsuApp/Kotatsu) project.**
+**关键路径**：
+- 独立工程：`/home/zhong/Disk_R/DesktopProject/project/kuhai_reader_apk/`
+- 调研报告：`../simple_forum_cf/docs/reader-apk-survey.md`
+- Checkpoint：`../simple_forum_cf/docs/apk-project-checkpoint.md`
+- 构建说明：`./BUILD_APK.md`
 
-We are deeply grateful to:
+---
 
-* **The original Kotatsu developers** for creating such an outstanding manga reader and making it open source
-* **The Kotatsu community** for their contributions, testing, and support
-* **All translators** who helped localize Kotatsu through [Weblate](https://hosted.weblate.org/engage/kotatsu/)
-* **[Kotatsu-Redo](https://github.com/Kotatsu-Redo/kotatsu-parsers-redo)** for continuing parser development and maintenance
-* **[Kototoro](https://github.com/Kototoro-app/Kototoro)** for the Tachiyomi extension integration guide
+## 二、最小改造清单
 
-This project stands on the shoulders of giants. The Kotatsu team's dedication to creating a feature-rich, user-friendly manga reader has provided an incredible foundation for Futon to build upon.
+| 类别 | 改动 | 文件 |
+|---|---|---|
+| 包名 | `applicationId` 改为 `com.kuhai.reader`（debug 为 `com.kuhai.reader.debug`）；代码 namespace 保留上游 `io.github.landwarderer.futon` 以缩小改动面 | `app/build.gradle` |
+| 应用名 | `app_name` = **苦海阅读**；中/繁/英字符串中 Futon 品牌词同步替换（URL scheme `futon://` 与包内类名不动） | `app/src/main/res/values*/strings.xml` |
+| 版本名 | `10.0-kuhai.1`（versionCode 100000） | `app/build.gradle` |
+| 图标 | 新绘「海浪上的翻开书本」图标：自适应前景/单色/圆形/各密度 legacy WebP + 500px 源图 | `app/src/main/res/mipmap-*`、`branding/`、`futon.png` |
+| 启动页 | Android 12+ Splash 图标换成新矢量 `ic_splash_kuhai`，背景 `#071E3D` | `drawable/ic_splash_kuhai.xml`、`values-v31/themes.xml`、`values-night-v31/themes.xml`、`values/colors.xml` |
+| 主题色 | 默认 M3 日/夜 `futon_*` 色板改为海洋蓝（primary `#00658F` / 夜间 `#86CFF5`） | `values/colors_futon.xml`、`values-night/colors_futon.xml` |
+| 遥测精简 | 移除 Sentry 插件、SDK 依赖、DSN 字段、Manifest meta-data、初始化代码、设置项与引导页开关 | `app/build.gradle`、`gradle/libs.versions.toml`、`BaseApp.kt`、`AppSettings.kt`、`AndroidManifest.xml`、`pref_services.xml`、`item_onboarding_page.xml`、`onboarding/ui/*.kt` |
+| 免责声明 | 「我的 → 关于」新增《免责声明与使用条款》弹窗（中/繁/英） | `pref_about.xml`、`AboutSettingsFragment.kt`、`values*/strings.xml` |
+| 配置模板 | 广告占位、版本清单、下载页模板 | `ads.json`、`version.json`、`reader-download/` |
+| 预览 | 可运行 Web/PWA 原型（原创示例 + 公版名篇） | `preview/` |
 
-**Thank you to everyone who contributed to Kotatsu — your work continues to benefit the manga reading community!**
+逐文件说明见 [`docs/CHANGES.md`](docs/CHANGES.md)。
 
-For the original Kotatsu project, please visit: [github.com/KotatsuApp/Kotatsu](https://github.com/KotatsuApp/Kotatsu)
+**未改动 / 明确保留**：
+- 内置源机制（`kotatsu-parsers-redo`、内置轻小说源）、扩展仓库、书架/阅读器/下载核心逻辑全部保留上游实现。
+- 上游 `LICENSE`（GPL-3.0 全文）、版权声明、上游 README（另存为 `README.upstream.md`）均保留。
+- 未新增任何书源清单、未内置任何受版权保护的内容、未接入真实广告或统计 SDK。
 
-</div>
+---
+
+## 三、许可证与合规
+
+- 本工程为 GPL-3.0 衍生作品，整体遵循 **GNU GPL-3.0**（见 `LICENSE`）。分发 APK 时须同时提供**完整对应源码**并保留版权/许可声明。
+- 上游署名与第三方组件见 [`NOTICE.md`](NOTICE.md)。
+- 免责声明原文：见 [`docs/DISCLAIMER.md`](docs/DISCLAIMER.md)（与 App 内关于页、下载页一致）。
+
+---
+
+## 四、运行 Web/PWA 预览
+
+无需 Android 工具链，任意静态服务器即可：
+
+```bash
+cd /home/zhong/Disk_R/DesktopProject/project/kuhai_reader_apk
+/usr/bin/python3 -m http.server 8123 --bind 127.0.0.1
+# 浏览器打开：
+#   预览应用   http://127.0.0.1:8123/preview/index.html
+#   下载页模板 http://127.0.0.1:8123/reader-download/index.html
+```
+
+预览已实现（均已通过无头 Edge 实测，0 console 报错）：
+- **书架**：继续阅读卡、3 本书架 + 进度条、导入本地 TXT（自动分章，仅存浏览器 localStorage）、移出书架；
+- **发现**：「内置源 / 公版 / 原创」示例检索（关键词过滤、来源筛选、数量统计）、详情底部抽屉、加入书架；
+- **阅读器**：分栏翻页（真实分页计算）、左右点击/方向键翻页、章节切换、目录抽屉、书签、字号 14–26、4 套主题（浅色/护眼/夜间/深黑）、进度记忆与继续阅读；
+- **漫画**：原创 6 格示例，单页 / 双页切换、自动分屏翻页；
+- **我的**：主题/双页设置、广告占位状态与预览开关（显示可关闭的「测试广告位」banner，不遮挡正文）、免责声明展开、版本与许可信息；
+- **PWA**：`manifest.webmanifest` + `sw.js` 离线壳（仅缓存本站静态资源）。
+
+> 预览中的原创示例（《山海小记》《星海夜航》《海风四格》）为本工程原创；公版名篇（《桃花源记》《观沧海》《陋室铭》《小石潭记》）属公有领域。预览不联网抓取任何第三方内容。
+
+---
+
+## 五、配置模板说明
+
+### `ads.json`（广告占位）
+| 字段 | 说明 |
+|---|---|
+| `adEnabled` | 默认 `false`（关闭） |
+| `provider` | `none` / `test` / `uni-ad` / `agd-pro` 占位，默认 `none` |
+| `adUnitIds` | `banner`/`interstitial`/`native`/`splash` 全部空字符串，**不含真实 ID/密钥** |
+| `testBannerText` | 测试占位文案 |
+| `compliance` | `forceClick:false` / `blockContent:false` / `collectPersonalData:false` |
+
+接入真实广告 SDK 前须自行申请账号、填写单元 ID、补充隐私政策与 SDK 合规披露；本工程未集成任何广告 SDK。
+
+### `version.json`（版本与下载清单）
+`latest.versionName/versionCode/apkUrl/sizeBytes/sha256/changelog` 与 `variants[]`；当前 `apkUrl` 为空（待构建后填写）。`reader-download/` 内有一份同步副本。
+
+### `reader-download/`（静态下载页模板）
+`index.html` 读取同目录 `version.json` 与 `ads.json` 渲染版本信息、下载按钮（无 `apkUrl` 时显示「安装包待构建」）、更新日志、许可与免责声明、广告占位 banner。可直接把整个目录部署到任意静态托管。
+
+---
+
+## 六、构建 APK
+
+见 [`BUILD_APK.md`](BUILD_APK.md)；或补好 SDK 后执行：
+
+```bash
+export JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64
+export ANDROID_HOME=/home/zhong/Android/Sdk
+./scripts/build_apk.sh debug     # → app/build/outputs/apk/debug/app-debug.apk
+./scripts/build_apk.sh release   # 需先设置 KEYSTORE_FILE 等签名环境变量
+```
+
+---
+
+## 七、目录结构（新增部分）
+
+```
+kuhai_reader_apk/
+├── README.md / README.upstream.md / NOTICE.md / LICENSE / BUILD_APK.md
+├── ads.json / version.json
+├── branding/                 # 新图标源文件（1024 / 圆形 512 / 自适应前景 432）
+├── preview/                  # Web/PWA 交互预览（index.html / style.css / app.js / manifest / sw.js / 图标）
+├── reader-download/          # 下载页模板 + version.json + ads.json 副本
+├── scripts/build_apk.sh      # 构建辅助脚本（检查环境 → gradlew → 输出/复制）
+├── docs/CHANGES.md           # 改动清单
+├── docs/DISCLAIMER.md        # 免责声明原文
+└── app/ …                    # 上游 Futon 源码（已按上表最小改造）
+```
+
+---
+
+## 八、人工待办（未假装完成）
+
+1. 补 Android 构建环境并产出 APK（`BUILD_APK.md` 第一、二节）。
+2. 真机安装验收：首启引导、内置源搜索/阅读、本地 TXT/EPUB/CBZ/PDF、翻页/设置/进度/返回键、广告占位不遮挡、关于页免责声明。
+3. 确定发布渠道与源码公开地址，回填 `version.json` 的 `apkUrl` / `sha256` / `sourceCodeUrl`。
+4. 如需广告：自行申请广告平台账号并完成 SDK 合规接入（本工程仅留占位）。
+5. 如需上架应用商店：自行核对商店政策与版权投诉响应机制。
+
+---
+
+## 九、致谢
+
+感谢 [Futon](https://github.com/AppFuton/Futon)、[Kotatsu](https://github.com/KotatsuApp/Kotatsu)、[Mihon](https://github.com/mihonapp/mihon)、[kotatsu-parsers-redo](https://github.com/Kotatsu-Redo/kotatsu-parsers-redo) 及所有上游依赖的开发者。完整列表见 `NOTICE.md`。

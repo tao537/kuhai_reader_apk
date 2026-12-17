@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="240dp"
+    android:height="240dp"
+    android:viewportWidth="240"
+    android:viewportHeight="240">
+    <!-- 苦海阅读启动图标：海浪上的翻开书本 -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M36,78 C66,68 100,70 116,84 L116,168 C100,154 66,152 36,162 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M204,78 C174,68 140,70 124,84 L124,168 C140,154 174,152 204,162 Z" />
+    <path
+        android:fillColor="#0A2E4F"
+        android:pathData="M52,100 L100,94 L100,101 L52,107 Z M52,118 L100,112 L100,119 L52,125 Z M52,136 L92,131 L92,138 L52,143 Z" />
+    <path
+        android:fillColor="#0A2E4F"
+        android:pathData="M188,100 L140,94 L140,101 L188,107 Z M188,118 L140,112 L140,119 L188,125 Z M188,136 L148,131 L148,138 L188,143 Z" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#7FD4FF"
+        android:strokeWidth="6"
+        android:strokeLineCap="round"
+        android:pathData="M52,192 C72,182 92,202 112,192 C132,182 152,202 172,192 C182,187 190,188 196,191" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#7FD4FF"
+        android:strokeWidth="5"
+        android:strokeLineCap="round"
+        android:pathData="M72,211 C88,203 104,219 120,211 C136,203 152,219 168,211" />
+</vector>
