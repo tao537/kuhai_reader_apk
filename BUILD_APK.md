@@ -137,6 +137,8 @@ sha256sum dist/kuhai-reader-10.0-kuhai.1-release.apk
 
 把安装包上传到你的静态托管，将 `apkUrl`、`sizeBytes`、`sha256`（以及 `sourceCodeUrl`）填入 `version.json` 与 `reader-download/version.json`，同步到下载页目录即可让下载按钮生效（无需改 HTML）。
 
+> **2026-12-18 实际分发方式**：站点 `simple_forum_cf/frontend/download/` 已上线 https://kuhai.de5.net/download/ 。Cloudflare Pages 对单文件硬性限制 25 MiB（`wrangler pages deploy` 实测报错 `Pages only supports files up to 25 MiB in size`，34,439,091 字节的 APK 为 32.8 MiB），因此把 APK 按 20 MiB 切成 `parts/app-release-10.0-kuhai.1.apk.part1`（20,971,520 B，SHA-256 `bc51fd1f…3c8c`）与 `.part2`（13,467,571 B，SHA-256 `ead6fa7b…7872`）作为静态分片部署；`version.json` 的 `apkUrl` 指向下载页并新增 `apkParts`，页面自动合并为 `app-release.apk` 并校验总 SHA-256 `7badd7d7…1eef`。若以后改用 R2 等可直链托管，换成直链并移除 `apkParts` 即可。
+
 ---
 
 ## 四、验收清单（对应阶段5第6条）
@@ -163,7 +165,7 @@ adb shell monkey -p com.kuhai.reader.debug 1   # 或手动点开；release 包�
 - [x] APK 内无 Sentry 条目；字符串含「苦海阅读」「免责声明与使用条款」；未集成任何广告 SDK
 - [x] Web/PWA 预览可用：`preview/index.html`（无头 Edge 实测：书架/发现/搜索/详情/阅读翻页/目录/主题/字号/漫画单双页/TXT 导入/广告占位/免责声明，0 console 报错，390×844 无横向溢出）
 - [x] 许可证与免责声明齐全：`LICENSE`（GPL-3.0）、`NOTICE.md`、`README.upstream.md`、`docs/DISCLAIMER.md`、关于页字符串
-- [x] 配置回填：`ads.json`（`adEnabled=false` / `provider=none`、0 真实密钥）、`version.json` 与 `reader-download/version.json`（sizeBytes/sha256/versionCode/minAndroid/changelog，`apkUrl` 暂填 `dist/app-release.apk`，`sourceCodeUrl` 空占位并注明）
+- [x] 配置回填：`ads.json`（`adEnabled=false` / `provider=none`、0 真实密钥）、`version.json` 与 `reader-download/version.json`（sizeBytes/sha256/versionCode/minAndroid/changelog；`apkUrl=https://kuhai.de5.net/download/` + `apkParts` 两个静态分片；`sourceCodeUrl` 空占位并注明「待公开源码仓库」）
 - [x] 未做：真机安装启动、内置源搜索/阅读、本地 TXT/EPUB 导入、翻页/进度/返回键、免责声明弹窗、广告占位实测 —— 本机无物理设备，且 `/dev/kvm` 不存在（`emulator -accel-check` 报 "VT disabled in BIOS or KVM kernel module not loaded"），模拟器无法可靠运行
 
 ---
@@ -198,6 +200,7 @@ adb shell monkey -p com.kuhai.reader.debug 1   # 或手动点开；release 包�
 ## 七、复现边界与回滚
 
 - 本次已实际出包：`dist/app-debug.apk`、`dist/app-release.apk`（`dist/`、`keystore/` 均被 `.gitignore` 排除，不入库；构建记录见 `dist/BUILD_INFO.md` 与 `logs/final-summary-reader-apk-build.md`）。
+- 公网分发：站点仓库 `simple_forum_cf/frontend/download/`（页 + JSON + 分片）已提交推送，线上 https://kuhai.de5.net/download/；记录见 `logs/final-summary-reader-apk-publish.md`。
 - 签名密钥：`keystore/kuhai-release.jks`（口令在 `keystore/signing-info.local.txt`，仅本地），遗失将无法用同一签名升级已安装版本，请备份到 `/home/zhong/Disk_C/ai/backup/` 以外的安全位置自行保存。
 - 上游基线：`git show 4d801fa`（上游 Futon 原始提交）；本次改造全部在分支 `kuhai` 的后续提交中。
 - 回滚单文件：`git checkout 4d801fa -- <path>`；回滚全部改造前请先备份。

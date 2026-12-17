@@ -14,8 +14,9 @@
 | 配置模板 | ✅ 已就位 | `ads.json`、`version.json`、`reader-download/` |
 | Web/PWA 预览 | ✅ 可运行 | `preview/index.html`（书架 / 发现 / 阅读器 / 漫画 / 我的） |
 | APK 构建 | ✅ 已产出 | `dist/app-debug.apk`（60,728,216 字节，包名 `com.kuhai.reader.debug`）与 `dist/app-release.apk`（34,439,091 字节，包名 `com.kuhai.reader`，固定 keystore 签名）；版本 `10.0-kuhai.1`（versionCode 100000）；详见 `dist/BUILD_INFO.md`、`dist/SHA256.txt` |
+| 公网下载 | ✅ 已上线 | 下载页 **https://kuhai.de5.net/download/**：Cloudflare Pages 单文件上限 25 MiB，34.4 MB 的 release APK 无法单文件直链，改为 `parts/` 下 2 个 20 MiB 静态分片，页面自动拉取、本地合并为 `app-release.apk` 并校验 SHA-256；`version.json` 已回填 `apkUrl=https://kuhai.de5.net/download/` 与 `apkParts` |
 | 真机验收 | ⏳ 待人工 | 已做静态校验（aapt2/apksigner/无 Sentry/文案）；本机无物理设备且无 `/dev/kvm`，未完成真机/模拟器运行验收（清单见 `BUILD_APK.md` 第四节） |
-| 发布 / 上架 | ⛔ 未做 | 未登录任何第三方、未上传任何商店、未接真实广告密钥 |
+| 发布 / 上架 | ⛔ 未做 | 未登录任何第三方、未上架任何应用商店、未接真实广告密钥 |
 
 **关键路径**：
 - 独立工程：`/home/zhong/Disk_R/DesktopProject/project/kuhai_reader_apk/`
@@ -97,10 +98,10 @@ cd /home/zhong/Disk_R/DesktopProject/project/kuhai_reader_apk
 接入真实广告 SDK 前须自行申请账号、填写单元 ID、补充隐私政策与 SDK 合规披露；本工程未集成任何广告 SDK。
 
 ### `version.json`（版本与下载清单）
-`latest.versionName/versionCode/apkUrl/sizeBytes/sha256/changelog` 与 `variants[]`；当前 `apkUrl` 为空（待构建后填写）。`reader-download/` 内有一份同步副本。
+`latest.versionName/versionCode/apkUrl/sizeBytes/sha256/changelog`、`apkParts[]` 与 `variants[]`。当前 `apkUrl` 为下载页 `https://kuhai.de5.net/download/`，`apkParts` 列出 2 个静态分片的公网 URL / 字节数 / 分片 SHA-256；`sourceCodeUrl` 留空并注明「待公开源码仓库」。`reader-download/` 内有一份同步副本（与站点 `frontend/download/version.json` 一致）。
 
-### `reader-download/`（静态下载页模板）
-`index.html` 读取同目录 `version.json` 与 `ads.json` 渲染版本信息、下载按钮（无 `apkUrl` 时显示「安装包待构建」）、更新日志、许可与免责声明、广告占位 banner。可直接把整个目录部署到任意静态托管。
+### `reader-download/`（静态下载页）
+`index.html` 读取同目录 `version.json` 与 `ads.json` 渲染版本信息、下载按钮、更新日志、许可与免责声明、广告占位 banner。检测到 `latest.apkParts` 时，点击下载会依次拉取分片、按字节拼接为 `app-release.apk`、用 WebCrypto 校验 SHA-256 后触发保存；没有 `apkParts` 时退回 `apkUrl` 直链。同一份已部署到站点 `simple_forum_cf/frontend/download/`（含 `parts/` 分片），线上地址 https://kuhai.de5.net/download/ 。
 
 ---
 
@@ -141,7 +142,7 @@ kuhai_reader_apk/
 
 1. ~~补 Android 构建环境并产出 APK~~ ✅ 2026-12-18 已完成（`dist/` 内两个 APK）。
 2. **真机安装验收（待人工）**：首启引导、内置源搜索/阅读、本地 TXT/EPUB/CBZ/PDF、翻页/设置/进度/返回键、广告占位不遮挡、关于页免责声明；本机无设备也无 KVM，未运行 APK，仅做静态校验。
-3. **发布前配置**：上传 APK 到静态托管后，将 `version.json`（及 `reader-download/version.json`）的 `apkUrl` 从本地相对路径 `dist/app-release.apk` 换成公网 URL；`sourceCodeUrl` 目前为空占位，按 GPL-3.0 分发前必须公开对应源码或填写源码获取地址。
+3. **公网分发已就位，余下人工项**：release APK 已通过下载页 https://kuhai.de5.net/download/ 对外提供（分片合并方案，`apkUrl` 与 `apkParts` 已回填）。若要换成单文件直链，需把 `dist/app-release.apk` 上传到支持 >25 MiB 的托管（如 Cloudflare R2 自定义域名，本机账号尚未开通 R2），再把两处 `version.json` 的 `apkUrl` 换成直链并移除 `apkParts`。`sourceCodeUrl` 仍为空占位（`sourceCodeNote` 注明「待公开源码仓库」），按 GPL-3.0 分发前必须公开对应源码或填写源码获取地址。
 4. 如需广告：自行申请广告平台账号并完成 SDK 合规接入（本工程仅留占位，`ads.json` 当前 `adEnabled=false` / `provider=none`）。
 5. 如需上架应用商店：自行核对商店政策与版权投诉响应机制；本项目未自动发布任何商店。
 

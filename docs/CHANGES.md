@@ -74,3 +74,15 @@
 - **配置回填**：`version.json` 与 `reader-download/version.json` 已填 `sizeBytes` / `sha256` / `changelog` / `debug` 信息；`apkUrl` 暂为 `dist/app-release.apk`（待上传托管）；`sourceCodeUrl` 留空占位并附 `sourceCodeNote`。
 - **未验证**：真机/模拟器运行（首启、书源搜索阅读、TXT/EPUB 导入、翻页/进度/返回键、免责声明弹窗、广告占位等）需人工在真机完成。
 - **构建环境问题（不改源码）**：本机 `futimes/futimesat` 返回 EPERM 导致 AGP 资源复制失败 → 构建时 `LD_PRELOAD` 垫片转发到 `utimensat`；默认 8 GB Gradle 堆在 R8 阶段被 OOM Killer 杀掉 → release 用 `-Xmx6g` 通过。详见 `logs/apk-build-errors.md`、`dist/BUILD_INFO.md`。
+
+## 8. 公网分发与下载页（2026-12-18）
+
+- **限制**：Cloudflare Pages 单文件上限 25 MiB（`wrangler pages deploy` 预览探测直接报错 `Pages only supports files up to 25 MiB in size: app-release.apk is 32.8 MiB`），因此 `/download/app-release.apk` 与 `/reader/app-release.apk` 单文件直链均不可行；未伪造直链。
+- **落地方式**：把 `dist/app-release.apk` 按 20 MiB 切成 2 个静态分片：
+  - `parts/app-release-10.0-kuhai.1.apk.part1`：20,971,520 B，SHA-256 `bc51fd1f71af2dfcb3c0f942e2fec65ec4db5b28e988fbe47d8dec9f31eb3c8c`
+  - `parts/app-release-10.0-kuhai.1.apk.part2`：13,467,571 B，SHA-256 `ead6fa7b4c78770a06688a833ba8a9ba90b7d4298b631d74cc70de643dcc7872`
+  - 两片按序拼接后与 `dist/app-release.apk` 完全一致（SHA-256 `7badd7d7…1eef`）。
+- **站点文件**（`simple_forum_cf/frontend/download/`）：`index.html`（下载页，支持分片拉取 + 本地合并 + WebCrypto SHA-256 校验 + 进度条）、`version.json`、`ads.json`、`icon.png`、`parts/`；`frontend/_headers` 为 version.json 与 parts 增加缓存规则。
+- **配置回填**：`version.json`、`reader-download/version.json` 与线上副本一致：`apkUrl=https://kuhai.de5.net/download/`，新增 `apkFileName`、`apkParts[]`（URL/字节数/SHA-256），保留 `sha256/sizeBytes/versionCode/versionName/changelog`；`sourceCodeUrl` 仍为空占位并注明「待公开源码仓库」；`ads.json` 保持 `adEnabled=false` / `provider=none`。
+- **验收**：无头 Edge 149 本地验收 19 项全过（页面信息、点击下载 → 得到 34,439,091 字节文件且 SHA-256 与原包一致、按钮/进度状态、手机 390px 单列无溢出、0 console 报错）；线上验收记录见 `logs/final-summary-reader-apk-publish.md`。
+- **替代方案（如需单文件直链）**：Cloudflare R2（账号尚未开通 R2，且需绑定自定义域名；`r2.dev` 在国内可达性差）或其它支持 >25 MiB 的静态托管；上传后把 `apkUrl` 改为直链并移除 `apkParts` 即可，页面无需改动。
