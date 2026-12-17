@@ -4,26 +4,35 @@
   "latest": {
     "versionName": "10.0-kuhai.1",
     "versionCode": 100000,
-    "publishedAt": "2026-12-17",
-    "apkUrl": "",
-    "sizeBytes": 0,
-    "sha256": "",
+    "publishedAt": "2026-12-18",
+    "apkUrl": "dist/app-release.apk",
+    "sha256": "7badd7d75063c5f06a5085ed7921ca848ea53834c33f9e9270711ffaf4bc1eef",
+    "sizeBytes": 34439091,
     "minAndroid": "Android 6.0 (API 23)",
     "changelog": [
       "基于 Futon 10.0（GPL-3.0）进行品牌化最小改造",
       "应用名改为「苦海阅读」，包名 com.kuhai.reader，新图标与海洋蓝主题",
       "移除 Sentry 崩溃上报与相关入口，无第三方遥测",
-      "关于页新增免责声明；内置源与扩展机制沿用上游"
+      "关于页新增免责声明；内置源与扩展机制沿用上游",
+      "新增 ads.json 广告占位与 reader-download/ 下载页模板",
+      "2026-12-18 完成可安装 APK 构建：app-debug.apk（60,728,216 字节）与签名 app-release.apk（34,439,091 字节）"
     ]
   },
   "variants": [
     {
       "label": "通用版（universal）",
       "abi": "universal",
-      "apkUrl": ""
+      "apkUrl": "dist/app-release.apk"
     }
   ],
+  "debug": {
+    "apkUrl": "dist/app-debug.apk",
+    "sha256": "6ec0ca71ba07b207eb9a45624f76ff2d10b94b7b023c1e3cc251203d84103601",
+    "sizeBytes": 60728216,
+    "packageName": "com.kuhai.reader.debug"
+  },
   "sourceCodeUrl": "",
+  "sourceCodeNote": "GPL-3.0：本 APK 为修改版，分发时须提供对应源码。当前源码尚未公开，sourceCodeUrl 为占位；待维护者公开仓库或填写可获取地址后更新。",
   "license": "GPL-3.0",
   "upstream": {
     "name": "Futon",
@@ -31,5 +40,5 @@
     "version": "10.0",
     "commit": "4d801fa"
   },
-  "note": "reader-download 独立部署用副本，与根目录 version.json 保持一致；apkUrl 待构建后填写。"
+  "note": "reader-download 独立部署用副本，与根目录 version.json 保持一致；apkUrl 上传托管后替换为公网 URL。"
 }

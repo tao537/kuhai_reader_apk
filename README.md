@@ -5,7 +5,7 @@
 
 ---
 
-## 一、当前状态（2026-12-18 00:10）
+## 一、当前状态（2026-12-18 04:10）
 
 | 项 | 状态 | 说明 |
 |---|---|---|
@@ -13,8 +13,8 @@
 | 品牌化最小改造 | ✅ 已完成 | 应用名 / 包名 / 图标 / 启动页 / 主题色 / 免责声明 / 移除 Sentry |
 | 配置模板 | ✅ 已就位 | `ads.json`、`version.json`、`reader-download/` |
 | Web/PWA 预览 | ✅ 可运行 | `preview/index.html`（书架 / 发现 / 阅读器 / 漫画 / 我的） |
-| APK 构建 | ❌ 未产出 | 本机缺 Android SDK `platforms;android-36`、`build-tools;36.0.0` 与 Gradle 9.3.1；按指令**不下载大 SDK**，见 `BUILD_APK.md` |
-| 真机验收 | ⏳ 待人工 | 需补环境出包后安装实测（清单见 `BUILD_APK.md` 第六节） |
+| APK 构建 | ✅ 已产出 | `dist/app-debug.apk`（60,728,216 字节，包名 `com.kuhai.reader.debug`）与 `dist/app-release.apk`（34,439,091 字节，包名 `com.kuhai.reader`，固定 keystore 签名）；版本 `10.0-kuhai.1`（versionCode 100000）；详见 `dist/BUILD_INFO.md`、`dist/SHA256.txt` |
+| 真机验收 | ⏳ 待人工 | 已做静态校验（aapt2/apksigner/无 Sentry/文案）；本机无物理设备且无 `/dev/kvm`，未完成真机/模拟器运行验收（清单见 `BUILD_APK.md` 第四节） |
 | 发布 / 上架 | ⛔ 未做 | 未登录任何第三方、未上传任何商店、未接真实广告密钥 |
 
 **关键路径**：
@@ -106,14 +106,17 @@ cd /home/zhong/Disk_R/DesktopProject/project/kuhai_reader_apk
 
 ## 六、构建 APK
 
-见 [`BUILD_APK.md`](BUILD_APK.md)；或补好 SDK 后执行：
+本机已补齐 `platforms;android-36`（146 MB）与 `build-tools;36.0.0`（147 MB），Gradle 9.3.1 wrapper 已下载，已实际出包。详细环境、命令、坑与校验见 [`BUILD_APK.md`](BUILD_APK.md) 与 `dist/BUILD_INFO.md`：
 
 ```bash
 export JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64
-export ANDROID_HOME=/home/zhong/Android/Sdk
-./scripts/build_apk.sh debug     # → app/build/outputs/apk/debug/app-debug.apk
-./scripts/build_apk.sh release   # 需先设置 KEYSTORE_FILE 等签名环境变量
+export ANDROID_HOME=/home/zhong/Android/Sdk   # 实际路径 /home/zhong/Disk_R/Android/Sdk
+./scripts/build_apk.sh debug     # → dist/app-debug.apk（或 app/build/outputs/apk/debug/app-debug.apk）
+export $(grep -E '^KEY' keystore/signing-info.local.txt | xargs)   # 仅本机，keystore/ 不入库
+./scripts/build_apk.sh release   # → dist/app-release.apk
 ```
+
+产物：`dist/app-debug.apk`（60,728,216 B，SHA-256 `6ec0ca71…3601`）、`dist/app-release.apk`（34,439,091 B，SHA-256 `7badd7d7…1eef`）、`dist/SHA256.txt`、`dist/BUILD_INFO.md`。
 
 ---
 
@@ -136,11 +139,11 @@ kuhai_reader_apk/
 
 ## 八、人工待办（未假装完成）
 
-1. 补 Android 构建环境并产出 APK（`BUILD_APK.md` 第一、二节）。
-2. 真机安装验收：首启引导、内置源搜索/阅读、本地 TXT/EPUB/CBZ/PDF、翻页/设置/进度/返回键、广告占位不遮挡、关于页免责声明。
-3. 确定发布渠道与源码公开地址，回填 `version.json` 的 `apkUrl` / `sha256` / `sourceCodeUrl`。
-4. 如需广告：自行申请广告平台账号并完成 SDK 合规接入（本工程仅留占位）。
-5. 如需上架应用商店：自行核对商店政策与版权投诉响应机制。
+1. ~~补 Android 构建环境并产出 APK~~ ✅ 2026-12-18 已完成（`dist/` 内两个 APK）。
+2. **真机安装验收（待人工）**：首启引导、内置源搜索/阅读、本地 TXT/EPUB/CBZ/PDF、翻页/设置/进度/返回键、广告占位不遮挡、关于页免责声明；本机无设备也无 KVM，未运行 APK，仅做静态校验。
+3. **发布前配置**：上传 APK 到静态托管后，将 `version.json`（及 `reader-download/version.json`）的 `apkUrl` 从本地相对路径 `dist/app-release.apk` 换成公网 URL；`sourceCodeUrl` 目前为空占位，按 GPL-3.0 分发前必须公开对应源码或填写源码获取地址。
+4. 如需广告：自行申请广告平台账号并完成 SDK 合规接入（本工程仅留占位，`ads.json` 当前 `adEnabled=false` / `provider=none`）。
+5. 如需上架应用商店：自行核对商店政策与版权投诉响应机制；本项目未自动发布任何商店。
 
 ---
 

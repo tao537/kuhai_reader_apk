@@ -61,4 +61,16 @@
 
 - 书源解析（`kotatsu-parsers-redo`）、内置轻小说源、扩展仓库机制、书架 / 阅读器 / 下载 / 同步 / 备份等业务代码
 - `LICENSE` 全文、上游版权声明、`README.upstream.md`
-- 未编译验证：本机缺 Android SDK 平台与构建工具，未执行 Gradle 构建（见 `BUILD_APK.md`）；已对修改的 16 个 XML 做良构性校验全部通过，JS 预览已实测通过。
+- 未预置任何盗版/成人源；未接入任何真实广告 SDK 或密钥（`ads.json` 保持 `adEnabled=false` / `provider=none`）
+
+## 7. 构建验证与产物（2026-12-18）
+
+- **编译**：补齐 `platforms;android-36` 与 `build-tools;36.0.0` 后，debug 与 release（含 R8 混淆 / 资源压缩）首次编译即通过，上述 Sentry 移除、引导页、关于页弹窗改动无需源码修复。
+- **产物**（`dist/`，已被 `.gitignore` 排除）：
+  - `dist/app-debug.apk`：60,728,216 字节，`com.kuhai.reader.debug`，SHA-256 `6ec0ca71ba07b207eb9a45624f76ff2d10b94b7b023c1e3cc251203d84103601`
+  - `dist/app-release.apk`：34,439,091 字节，`com.kuhai.reader`，固定 keystore 签名，SHA-256 `7badd7d75063c5f06a5085ed7921ca848ea53834c33f9e9270711ffaf4bc1eef`
+  - `versionName=10.0-kuhai.1`、`versionCode=100000`、`minSdk 23`、`targetSdk 36`
+- **静态校验**：`apksigner verify` 通过；`aapt2` 确认包名/版本/应用名「苦海阅读」；APK 内 Sentry 条目为 0；字符串含免责声明；ABI 覆盖 arm64-v8a / armeabi-v7a / x86 / x86_64。
+- **配置回填**：`version.json` 与 `reader-download/version.json` 已填 `sizeBytes` / `sha256` / `changelog` / `debug` 信息；`apkUrl` 暂为 `dist/app-release.apk`（待上传托管）；`sourceCodeUrl` 留空占位并附 `sourceCodeNote`。
+- **未验证**：真机/模拟器运行（首启、书源搜索阅读、TXT/EPUB 导入、翻页/进度/返回键、免责声明弹窗、广告占位等）需人工在真机完成。
+- **构建环境问题（不改源码）**：本机 `futimes/futimesat` 返回 EPERM 导致 AGP 资源复制失败 → 构建时 `LD_PRELOAD` 垫片转发到 `utimensat`；默认 8 GB Gradle 堆在 R8 阶段被 OOM Killer 杀掉 → release 用 `-Xmx6g` 通过。详见 `logs/apk-build-errors.md`、`dist/BUILD_INFO.md`。

@@ -1,25 +1,32 @@
 # BUILD_APK.md · 苦海阅读构建说明
 
 > 适用工程：`/home/zhong/Disk_R/DesktopProject/project/kuhai_reader_apk/`（Futon 10.0 衍生，GPL-3.0）
-> 本文档记录**本机实测环境**、缺什么、怎么补齐、怎么出包与验收。当前**未产出 APK**（按指令不下载大 SDK）。
+> 本文档记录**本机实测环境**、补齐步骤、实际出包结果与验收。**2026-12-18 已实际产出 debug / release 两个 APK**（见 `dist/` 与 `dist/BUILD_INFO.md`）。
 
 ---
 
-## 一、当前构建状态（2026-12-18 00:05 实测）
+## 一、当前构建状态（2026-12-18 04:10 实测）
 
-| 依赖 | 要求（Futon README / gradle 配置） | 本机实测 | 结论 |
+| 依赖 | 要求 | 本机实测 | 结论 |
 |---|---|---|---|
-| JDK | 17（Temurin 推荐） | `/usr/bin/java` → OpenJDK **17.0.20.1** | ✅ 满足 |
-| Android SDK 根目录 | 任意，需 `ANDROID_HOME` / `local.properties` | `/home/zhong/Android/Sdk`（含 `cmdline-tools/latest`、`platform-tools`、`emulator`、`system-images/android-35`，共 6.6 GB） | ⚠️ 部分 |
-| SDK Platform | `platforms;android-36`（compileSdk 36） | **未安装** | ❌ 缺 |
-| Build-Tools | `build-tools;36.0.0` | **未安装** | ❌ 缺 |
-| Gradle | wrapper 9.3.1（`gradle-9.3.1-bin.zip`） | 系统无 `gradle`；`~/.gradle` 不存在；首次构建需联网下载约 140 MB | ❌ 缺 |
-| 网络 | 需访问 `services.gradle.org`、`dl.google.com`、`repo.maven.apache.org`、`jitpack.io` | 本机可访问 GitHub API；大文件下载未做（按指令不下载大 SDK） | 待构建时验证 |
-| 磁盘 | 构建缓存 + SDK 组件约 2–3 GB | `/home` 剩余 28 GB | ✅ 充足 |
+| JDK | 17 | `/usr/lib/jvm/java-17-openjdk-amd64` → OpenJDK **17.0.20.1**（注：该运行时只带 `java/keytool/jpackage/rmiregistry`，无 `javac/javap`，但 Gradle 内嵌编译器可正常编译 Java/Kotlin） | ✅ |
+| Android SDK 根目录 | 任意，需 `ANDROID_HOME` / `local.properties` | `/home/zhong/Android/Sdk` → 软链到 `/home/zhong/Disk_R/Android/Sdk`（`cmdline-tools/latest`、`platform-tools` 37.0.1、`emulator` 37.1.11、`system-images/android-35`） | ✅ |
+| SDK Platform | `platforms;android-36`（compileSdk 36） | **本次补装**：rev 2 / Android 16（API 36，Extension 17），146 MB，`/home/zhong/Disk_R/Android/Sdk/platforms/android-36` | ✅ |
+| Build-Tools | `build-tools;36.0.0` | **本次补装**：36.0.0，147 MB，`/home/zhong/Disk_R/Android/Sdk/build-tools/36.0.0` | ✅ |
+| Gradle | wrapper 9.3.1 | 已由项目 `gradlew` 自动下载 `gradle-9.3.1-bin.zip` 到 `~/.gradle/wrapper/dists`（约 140 MB）；依赖缓存约 1.1 GB | ✅ |
+| 网络 | 需访问 `services.gradle.org`、`dl.google.com`、`repo.maven.apache.org`、`jitpack.io` | 本机通过代理均可访问（依赖解析成功） | ✅ |
+| 磁盘 | 约 2–3 GB | `/home` 剩余 28 GB；`Disk_R` 剩余 66 GB | ✅ |
 
-**为什么没有 APK**：指令明确「缺 JDK/Android SDK/Gradle 时不下载大 SDK；输出完整工程 + BUILD_APK.md + 可运行 Web/PWA 预览」。本机缺 `platforms;android-36`、`build-tools;36.0.0` 与 Gradle 分发包，因此未下载、未执行构建，未伪造 APK。工程与改动已完整可复现。
+**出包结果（2026-12-18）**：
 
-**未验证风险（如实说明）**：Kotlin 源码改动（移除 Sentry、关于页弹窗）与 Gradle 配置未经过真实编译，仅做了 XML 良构校验、引用残留 grep 与人工 diff 审阅；首次构建若报错，按第八节排查（通常为 import/资源引用类小问题）。
+| 产物 | 大小（字节） | SHA-256 | 包名 | 签名 |
+|---|---|---|---|---|
+| `dist/app-debug.apk` | 60,728,216 | `6ec0ca71ba07b207eb9a45624f76ff2d10b94b7b023c1e3cc251203d84103601` | `com.kuhai.reader.debug` | Android Debug 默认证书 |
+| `dist/app-release.apk` | 34,439,091 | `7badd7d75063c5f06a5085ed7921ca848ea53834c33f9e9270711ffaf4bc1eef` | `com.kuhai.reader` | 固定 keystore `keystore/kuhai-release.jks`（别名 `kuhai`），证书 SHA-256 `16:BF:0A:C1:…:C6:51:D5:EC:06` |
+
+- 版本：`versionName=10.0-kuhai.1`、`versionCode=100000`；`targetSdk 36`、`minSdk 23`；原生 ABI：arm64-v8a / armeabi-v7a / x86 / x86_64
+- 源码无需任何编译修复（Sentry 移除等改动首次编译即通过）；构建中遇到的两个问题都是**本机环境问题**（见第六节「常见问题」）：`futimes` EPERM 与 8 GB 默认堆被 OOM Killer 杀掉
+- 完整构建记录（组件路径/大小、失败与解决、校验清单）见 `dist/BUILD_INFO.md` 与 `logs/apk-build-errors.md`
 
 ---
 
@@ -134,10 +141,10 @@ sha256sum dist/kuhai-reader-10.0-kuhai.1-release.apk
 
 ## 四、验收清单（对应阶段5第6条）
 
-### 有 APK 时（真机 / 模拟器）
+### 真机 / 模拟器（待人工执行；本次未完成）
 ```bash
-adb install -r dist/kuhai-reader-10.0-kuhai.1-debug.apk
-adb shell monkey -p com.kuhai.reader.debug 1   # 或手动点开
+adb install -r dist/app-debug.apk
+adb shell monkey -p com.kuhai.reader.debug 1   # 或手动点开；release 包名 com.kuhai.reader
 ```
 - [ ] 首启：引导页正常，无「崩溃报告」开关；桌面图标/名称显示「苦海阅读」与海浪书本图标
 - [ ] 启动页：深蓝背景 + 书本海浪图标（Android 12+）
@@ -149,13 +156,15 @@ adb shell monkey -p com.kuhai.reader.debug 1   # 或手动点开
 - [ ] 广告占位：工程未集成广告 SDK，无弹窗/遮挡（如后续接入，验证可关闭、不遮挡正文）
 - [ ] 无 Sentry 初始化日志/无崩溃上报网络请求
 
-### 无 APK 时（当前）
-- [x] 工程完整：`git status` 可审计全部改动，`./gradlew` wrapper 与源码齐全
-- [x] `BUILD_APK.md` 可复现：JDK/SDK/Gradle 版本、命令、产物路径、签名步骤齐全
-- [x] Web/PWA 预览可用：`preview/index.html`（已用无头 Edge 实测：书架/发现/搜索/详情/阅读翻页/目录/主题/字号/漫画单双页/TXT 导入/广告占位/免责声明，0 console 报错，390×844 无横向溢出）
-- [x] 许可证与免责声明齐全：`LICENSE`、`NOTICE.md`、`docs/DISCLAIMER.md`、关于页字符串
-- [x] 配置模板：`ads.json`（默认关闭、0 真实密钥）、`version.json`、`reader-download/`
-- [x] XML 良构校验：16 个修改/新增 XML 全部通过
+### 本次已完成的静态检查（无设备/无 KVM，未运行 APK）
+- [x] 工程完整：`git status` 可审计全部改动，`./gradlew` wrapper 与源码齐全；Sentry/崩溃上报改动首次编译通过（debug + release，含 R8 混淆）
+- [x] 两个 APK 产出且签名校验通过：`apksigner verify`（release：v1/v2 true，未启用 v3/v4；debug 退出码 0）
+- [x] `aapt2 dump badging`：release = `com.kuhai.reader` / `10.0-kuhai.1` / 100000 / targetSdk 36 / minSdk 23 / label 「苦海阅读」；debug = `com.kuhai.reader.debug`
+- [x] APK 内无 Sentry 条目；字符串含「苦海阅读」「免责声明与使用条款」；未集成任何广告 SDK
+- [x] Web/PWA 预览可用：`preview/index.html`（无头 Edge 实测：书架/发现/搜索/详情/阅读翻页/目录/主题/字号/漫画单双页/TXT 导入/广告占位/免责声明，0 console 报错，390×844 无横向溢出）
+- [x] 许可证与免责声明齐全：`LICENSE`（GPL-3.0）、`NOTICE.md`、`README.upstream.md`、`docs/DISCLAIMER.md`、关于页字符串
+- [x] 配置回填：`ads.json`（`adEnabled=false` / `provider=none`、0 真实密钥）、`version.json` 与 `reader-download/version.json`（sizeBytes/sha256/versionCode/minAndroid/changelog，`apkUrl` 暂填 `dist/app-release.apk`，`sourceCodeUrl` 空占位并注明）
+- [x] 未做：真机安装启动、内置源搜索/阅读、本地 TXT/EPUB 导入、翻页/进度/返回键、免责声明弹窗、广告占位实测 —— 本机无物理设备，且 `/dev/kvm` 不存在（`emulator -accel-check` 报 "VT disabled in BIOS or KVM kernel module not loaded"），模拟器无法可靠运行
 
 ---
 
@@ -181,12 +190,15 @@ adb shell monkey -p com.kuhai.reader.debug 1   # 或手动点开
 | Release 签名报空密码 / keystore not found | 确认 4 个环境变量已导出，`KEYSTORE_FILE` 为绝对路径 |
 | 构建报 Kotlin 编译错（如未使用的 import 或资源引用） | 优先按报错行修正；改动范围见 `docs/CHANGES.md`，可 `git diff` 对照回退单文件；不会影响业务核心代码 |
 | 首次启动崩溃需日志 | `adb logcat -s AndroidRuntime:E`，保留日志再修；按指令最多修 2 轮，仍失败回退最小改动并记录 |
+| `packageDebugResources ... values.xml: Operation not permitted` / `problems-report.html: Operation not permitted` | 本机内核/安全策略让 `futimes/futimesat` 返回 EPERM（`utimensat(fd,NULL,…)` 也 EINVAL），影响 JDK `Files.copy(..., COPY_ATTRIBUTES)`。用 `LD_PRELOAD` 垫片把 `futimesat(fd,NULL,tv)` 转发到 `/proc/self/fd/<fd>` 的 `utimensat` 即可；源码与工程无需改动。见 `logs/apk-build-errors.md` |
+| `Gradle build daemon disappeared unexpectedly` / 构建中途 exit 137 | 默认 `org.gradle.jvmargs=-Xmx8192M` 在 R8 阶段占用约 8.3 GB 被系统 OOM Killer 杀掉；用 `-Dorg.gradle.jvmargs="-Xmx6g -XX:MaxMetaspaceSize=1g"` 覆盖后重跑 `assembleRelease` 即可 |
 
 ---
 
 ## 七、复现边界与回滚
 
-- 本机未执行构建，因此**没有** `dist/app-release.apk` 或任何签名产物；请勿相信任何声称已出包的旧文件。
+- 本次已实际出包：`dist/app-debug.apk`、`dist/app-release.apk`（`dist/`、`keystore/` 均被 `.gitignore` 排除，不入库；构建记录见 `dist/BUILD_INFO.md` 与 `logs/final-summary-reader-apk-build.md`）。
+- 签名密钥：`keystore/kuhai-release.jks`（口令在 `keystore/signing-info.local.txt`，仅本地），遗失将无法用同一签名升级已安装版本，请备份到 `/home/zhong/Disk_C/ai/backup/` 以外的安全位置自行保存。
 - 上游基线：`git show 4d801fa`（上游 Futon 原始提交）；本次改造全部在分支 `kuhai` 的后续提交中。
-- 回滚单文件：`git checkout 4d801fa -- <path>`；回滚全部改造前请先备份（见主站 checkpoint 文档）。
-- 若后续成功出包：记录构建时间、`sha256sum`、产物大小、签名证书指纹（`keytool -list -v -keystore ...`）到 `dist/BUILD-INFO.txt`，并更新 `version.json`。
+- 回滚单文件：`git checkout 4d801fa -- <path>`；回滚全部改造前请先备份。
+- 若后续重新出包：更新 `dist/SHA256.txt`、`dist/BUILD_INFO.md`、`version.json` 与 `reader-download/version.json` 的 `sha256` / `sizeBytes` / `apkUrl`。
