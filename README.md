@@ -79,6 +79,8 @@ cd /home/zhong/Disk_R/DesktopProject/project/kuhai_reader_apk
 
 > 预览中的原创示例（《山海小记》《星海夜航》《海风四格》）为本工程原创；公版名篇（《桃花源记》《观沧海》《陋室铭》《小石潭记》）属公有领域。预览不联网抓取任何第三方内容。
 
+**验收截图**（无头 Edge 149 实测）：`docs/screenshots/` — `01-shelf-desktop` 书架、`02-discover` 发现、`03-profile` 我的、`04-reader-paper` 阅读（浅色）、`05-reader-menu` 菜单、`06-reader-night` 夜间、`07-reader-toc` 目录、`08-mobile-shelf` / `09-mobile-reader` 手机 390×844、`10-manga-double` 漫画双页、`11-download-page` 下载页模板。
+
 ---
 
 ## 五、配置模板说明
