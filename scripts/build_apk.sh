@@ -16,7 +16,7 @@ case "$MODE" in
 esac
 
 export JAVA_HOME="${JAVA_HOME:-/usr/lib/jvm/java-17-openjdk-amd64}"
-SDK_DIR="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/home/zhong/Android/Sdk}}"
+SDK_DIR="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-$HOME/Android/Sdk}}"
 export ANDROID_HOME="$SDK_DIR"
 
 if [ ! -x "$JAVA_HOME/bin/java" ] && ! command -v java >/dev/null 2>&1; then

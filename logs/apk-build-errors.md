@@ -5,11 +5,11 @@
 ## 0. 环境补齐
 
 - `sdkmanager --licenses`（yes 管道全接受，exit 0）
-- `sdkmanager "platforms;android-36" "build-tools;36.0.0"` → exit 0，安装到 `/home/zhong/Disk_R/Android/Sdk`（`/home/zhong/Android/Sdk` 为软链）
+- `sdkmanager "platforms;android-36" "build-tools;36.0.0"` → exit 0，安装到 `~/Android/Sdk`（`~/Android/Sdk` 为软链）
   - `platforms/android-36`：Android 16（API 36 / Extension 17），rev 2，146 MB
   - `build-tools/36.0.0`：36.0.0，147 MB
 - Gradle 9.3.1 由项目 `./gradlew` 自动下载（约 140 MB）；Maven 依赖缓存约 1.1 GB
-- 写入 `local.properties`（`sdk.dir=/home/zhong/Disk_R/Android/Sdk`，已被 `.gitignore` 忽略）
+- 写入 `local.properties`（`sdk.dir=~/Android/Sdk`，已被 `.gitignore` 忽略）
 
 ## 1. 错误一：资源复制 EPERM（非源码问题，编译轮次 0）
 

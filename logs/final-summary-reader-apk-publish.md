@@ -45,5 +45,5 @@
 4. 本仓库改动为本地提交（分支 `kuhai`），远端仅 `upstream`，是否推送到自有远端待定。
 
 ## 备份 / 回滚
-- 改动前备份：`/home/zhong/Disk_C/ai/backup/kuhai_reader_apk-20261218-041717.tar.gz`、`simple_forum_cf-20261218-041653.tar.gz`。
+- 改动前备份：`本地备份目录/kuhai_reader_apk-20261218-041717.tar.gz`、`simple_forum_cf-20261218-041653.tar.gz`。
 - 回滚：`git checkout 8f9d292 -- version.json reader-download/ README.md BUILD_APK.md docs/CHANGES.md`（或解压备份）；站点 `git revert 8f5b0f2`。

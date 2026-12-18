@@ -1,6 +1,6 @@
 # BUILD_APK.md · 苦海阅读构建说明
 
-> 适用工程：`/home/zhong/Disk_R/DesktopProject/project/kuhai_reader_apk/`（Futon 10.0 衍生，GPL-3.0）
+> 适用工程：苦海阅读（Futon 10.0 衍生，GPL-3.0）· 开源仓库：https://github.com/tao537/kuhai_reader_apk
 > 本文档记录**本机实测环境**、补齐步骤、实际出包结果与验收。**2026-12-18 已实际产出 debug / release 两个 APK**（见 `dist/` 与 `dist/BUILD_INFO.md`）。
 
 ---
@@ -10,12 +10,12 @@
 | 依赖 | 要求 | 本机实测 | 结论 |
 |---|---|---|---|
 | JDK | 17 | `/usr/lib/jvm/java-17-openjdk-amd64` → OpenJDK **17.0.20.1**（注：该运行时只带 `java/keytool/jpackage/rmiregistry`，无 `javac/javap`，但 Gradle 内嵌编译器可正常编译 Java/Kotlin） | ✅ |
-| Android SDK 根目录 | 任意，需 `ANDROID_HOME` / `local.properties` | `/home/zhong/Android/Sdk` → 软链到 `/home/zhong/Disk_R/Android/Sdk`（`cmdline-tools/latest`、`platform-tools` 37.0.1、`emulator` 37.1.11、`system-images/android-35`） | ✅ |
-| SDK Platform | `platforms;android-36`（compileSdk 36） | **本次补装**：rev 2 / Android 16（API 36，Extension 17），146 MB，`/home/zhong/Disk_R/Android/Sdk/platforms/android-36` | ✅ |
-| Build-Tools | `build-tools;36.0.0` | **本次补装**：36.0.0，147 MB，`/home/zhong/Disk_R/Android/Sdk/build-tools/36.0.0` | ✅ |
+| Android SDK 根目录 | 任意，需 `ANDROID_HOME` / `local.properties` | `~/Android/Sdk` → 软链到 `~/Android/Sdk`（`cmdline-tools/latest`、`platform-tools` 37.0.1、`emulator` 37.1.11、`system-images/android-35`） | ✅ |
+| SDK Platform | `platforms;android-36`（compileSdk 36） | **本次补装**：rev 2 / Android 16（API 36，Extension 17），146 MB，`~/Android/Sdk/platforms/android-36` | ✅ |
+| Build-Tools | `build-tools;36.0.0` | **本次补装**：36.0.0，147 MB，`~/Android/Sdk/build-tools/36.0.0` | ✅ |
 | Gradle | wrapper 9.3.1 | 已由项目 `gradlew` 自动下载 `gradle-9.3.1-bin.zip` 到 `~/.gradle/wrapper/dists`（约 140 MB）；依赖缓存约 1.1 GB | ✅ |
 | 网络 | 需访问 `services.gradle.org`、`dl.google.com`、`repo.maven.apache.org`、`jitpack.io` | 本机通过代理均可访问（依赖解析成功） | ✅ |
-| 磁盘 | 约 2–3 GB | `/home` 剩余 28 GB；`Disk_R` 剩余 66 GB | ✅ |
+| 磁盘 | 约 2–3 GB | 预留至少 3 GB 可用空间 | ✅ |
 
 **出包结果（2026-12-18）**：
 
@@ -36,7 +36,7 @@
 
 ```bash
 export JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64   # 若路径不同：readlink -f $(which java)
-export ANDROID_HOME=/home/zhong/Android/Sdk
+export ANDROID_HOME=~/Android/Sdk
 export PATH="$ANDROID_HOME/platform-tools:$PATH"
 java -version && echo "$ANDROID_HOME"
 ```
@@ -58,15 +58,15 @@ yes | "$SDKM" --licenses
 任选其一：
 ```bash
 # 方式 A：环境变量（本文件默认）
-export ANDROID_HOME=/home/zhong/Android/Sdk
+export ANDROID_HOME=~/Android/Sdk
 # 方式 B：工程根目录写 local.properties（已被 .gitignore 忽略，勿提交）
-echo "sdk.dir=/home/zhong/Android/Sdk" > local.properties
+echo "sdk.dir=~/Android/Sdk" > local.properties
 ```
 
 ### 4. 构建 Debug APK
 
 ```bash
-cd /home/zhong/Disk_R/DesktopProject/project/kuhai_reader_apk
+cd ~/kuhai_reader_apk
 ./gradlew assembleDebug
 # 首次会自动下载 Gradle 9.3.1（~140 MB）与依赖（~1 GB 缓存）
 ```
@@ -97,7 +97,7 @@ cd /home/zhong/Disk_R/DesktopProject/project/kuhai_reader_apk
 ### 1. 生成固定发布 keystore（只做一次，务必备份，**不要提交 git**）
 
 ```bash
-cd /home/zhong/Disk_R/DesktopProject/project/kuhai_reader_apk
+cd ~/kuhai_reader_apk
 mkdir -p keystore
 keytool -genkeypair -v \
   -keystore keystore/kuhai-release.jks \
@@ -165,7 +165,7 @@ adb shell monkey -p com.kuhai.reader.debug 1   # 或手动点开；release 包�
 - [x] APK 内无 Sentry 条目；字符串含「苦海阅读」「免责声明与使用条款」；未集成任何广告 SDK
 - [x] Web/PWA 预览可用：`preview/index.html`（无头 Edge 实测：书架/发现/搜索/详情/阅读翻页/目录/主题/字号/漫画单双页/TXT 导入/广告占位/免责声明，0 console 报错，390×844 无横向溢出）
 - [x] 许可证与免责声明齐全：`LICENSE`（GPL-3.0）、`NOTICE.md`、`README.upstream.md`、`docs/DISCLAIMER.md`、关于页字符串
-- [x] 配置回填：`ads.json`（`adEnabled=false` / `provider=none`、0 真实密钥）、`version.json` 与 `reader-download/version.json`（sizeBytes/sha256/versionCode/minAndroid/changelog；`apkUrl=https://kuhai.de5.net/download/` + `apkParts` 两个静态分片；`sourceCodeUrl` 空占位并注明「待公开源码仓库」）
+- [x] 配置回填：`ads.json`（`adEnabled=false` / `provider=none`、0 真实密钥）、`version.json` 与 `reader-download/version.json`（sizeBytes/sha256/versionCode/minAndroid/changelog；`apkUrl=https://kuhai.de5.net/download/` + `apkParts` 两个静态分片；`sourceCodeUrl` 已回填 `https://github.com/tao537/kuhai_reader_apk`，公开前为空占位）
 - [x] 未做：真机安装启动、内置源搜索/阅读、本地 TXT/EPUB 导入、翻页/进度/返回键、免责声明弹窗、广告占位实测 —— 本机无物理设备，且 `/dev/kvm` 不存在（`emulator -accel-check` 报 "VT disabled in BIOS or KVM kernel module not loaded"），模拟器无法可靠运行
 
 ---
@@ -201,7 +201,7 @@ adb shell monkey -p com.kuhai.reader.debug 1   # 或手动点开；release 包�
 
 - 本次已实际出包：`dist/app-debug.apk`、`dist/app-release.apk`（`dist/`、`keystore/` 均被 `.gitignore` 排除，不入库；构建记录见 `dist/BUILD_INFO.md` 与 `logs/final-summary-reader-apk-build.md`）。
 - 公网分发：站点仓库 `simple_forum_cf/frontend/download/`（页 + JSON + 分片）已提交推送，线上 https://kuhai.de5.net/download/；记录见 `logs/final-summary-reader-apk-publish.md`。
-- 签名密钥：`keystore/kuhai-release.jks`（口令在 `keystore/signing-info.local.txt`，仅本地），遗失将无法用同一签名升级已安装版本，请备份到 `/home/zhong/Disk_C/ai/backup/` 以外的安全位置自行保存。
-- 上游基线：`git show 4d801fa`（上游 Futon 原始提交）；本次改造全部在分支 `kuhai` 的后续提交中。
+- 签名密钥：`keystore/kuhai-release.jks`（口令在 `keystore/signing-info.local.txt`，仅本地），遗失将无法用同一签名升级已安装版本，请离线冷备份并妥善保管。
+- 上游基线：`git show 4d801fa`（上游 Futon 原始提交）；本次改造全部在分支 `main` 的后续提交中（上游基线 `4d801fa`）。
 - 回滚单文件：`git checkout 4d801fa -- <path>`；回滚全部改造前请先备份。
 - 若后续重新出包：更新 `dist/SHA256.txt`、`dist/BUILD_INFO.md`、`version.json` 与 `reader-download/version.json` 的 `sha256` / `sizeBytes` / `apkUrl`。

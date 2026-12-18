@@ -14,7 +14,7 @@
 
 ## 环境（只装必需组件）
 - JDK 17.0.20.1（`/usr/lib/jvm/java-17-openjdk-amd64`）
-- SDK 根：`/home/zhong/Disk_R/Android/Sdk`（`/home/zhong/Android/Sdk` 软链）
+- SDK 根：`~/Android/Sdk`（`~/Android/Sdk` 软链）
 - 新装：`platforms;android-36`（146 MB）、`build-tools;36.0.0`（147 MB）、Gradle 9.3.1 wrapper（~140 MB）、Maven 缓存（~1.1 GB）
 - 未装 emulator/system-images 大件；许可已全部接受
 

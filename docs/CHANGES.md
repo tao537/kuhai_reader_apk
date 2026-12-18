@@ -1,6 +1,6 @@
 # 改动清单（相对上游 Futon `4d801fa`）
 
-> 生成时间：2026-12-18 · 分支 `kuhai` · 基线：`AppFuton/Futon@4d801fa`（v10.0, `devel`）
+> 生成时间：2026-12-18 · 分支 `main` · 基线：`AppFuton/Futon@4d801fa`（v10.0, `devel`）
 > GPL-3.0 要求标注修改；本文件逐项记录本次最小改造。
 
 ## 1. 构建 / 包信息
@@ -86,3 +86,9 @@
 - **配置回填**：`version.json`、`reader-download/version.json` 与线上副本一致：`apkUrl=https://kuhai.de5.net/download/`，新增 `apkFileName`、`apkParts[]`（URL/字节数/SHA-256），保留 `sha256/sizeBytes/versionCode/versionName/changelog`；`sourceCodeUrl` 仍为空占位并注明「待公开源码仓库」；`ads.json` 保持 `adEnabled=false` / `provider=none`。
 - **验收**：无头 Edge 149 本地验收 19 项全过（页面信息、点击下载 → 得到 34,439,091 字节文件且 SHA-256 与原包一致、按钮/进度状态、手机 390px 单列无溢出、0 console 报错）；线上验收记录见 `logs/final-summary-reader-apk-publish.md`。
 - **替代方案（如需单文件直链）**：Cloudflare R2（账号尚未开通 R2，且需绑定自定义域名；`r2.dev` 在国内可达性差）或其它支持 >25 MiB 的静态托管；上传后把 `apkUrl` 改为直链并移除 `apkParts` 即可，页面无需改动。
+
+## 9. 公开源码（2026-12-18）
+
+- 开源仓库：https://github.com/tao537/kuhai_reader_apk（`main` 分支，GPL-3.0，直接基于上游 Futon `4d801fa` 提交历史）。
+- `version.json`、`reader-download/version.json` 的 `sourceCodeUrl` 回填为上述仓库地址，`sourceCodeNote` 同步更新；`reader-download/index.html` 的源码链接（含 JS 兜底）同步。
+- 文档与脚本中的本机绝对路径改为通用写法；仓库内不含 keystore、签名口令、广告密钥或任何令牌（`keystore/`、`dist/`、`local.properties` 均在 `.gitignore`）。
