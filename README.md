@@ -7,19 +7,19 @@
 
 ---
 
-## 一、当前状态（2026-12-18 12:55）
+## 一、当前状态（2026-12-18 18:50）
 
 | 项 | 状态 | 说明 |
 |---|---|---|
-| 开源仓库 | ✅ 已公开 | https://github.com/tao537/kuhai_reader_apk（`main` 分支，GPL-3.0；保留上游历史与 `upstream` 引用） |
+| 开源仓库 | ✅ 已公开 | https://github.com/tao537/kuhai_reader_apk（`main` @ `d1daa81`，GPL-3.0；保留上游历史与 `upstream` 引用）；交接速览见 [`HANDOFF.md`](HANDOFF.md) |
 | 上游源码 | ✅ 已拉取 | 基于 Futon `4d801fa`（默认分支 `main`） |
 | 品牌化最小改造 | ✅ 已完成 | 应用名 / 包名 / 图标 / 启动页 / 主题色 / 免责声明 / 移除 Sentry |
 | 配置模板 | ✅ 已就位 | `ads.json`、`version.json`、`reader-download/` |
-| Web/PWA 预览 | ✅ 可运行 | `preview/index.html`（书架 / 发现 / 阅读器 / 漫画 / 我的） |
+| Web/PWA 预览 | ✅ 可运行 | `preview/index.html`（书架 / 发现 / 阅读器 / 漫画 / 我的）；漫画支持单页 / 双页 / 竖滚，书签支持 JSON 导出 / 导入 |
 | APK 构建 | ✅ 已产出 | `dist/app-debug.apk`（60,728,216 字节，包名 `com.kuhai.reader.debug`）与 `dist/app-release.apk`（34,439,091 字节，包名 `com.kuhai.reader`，固定 keystore 签名）；版本 `10.0-kuhai.1`（versionCode 100000）；详见 `dist/BUILD_INFO.md`、`dist/SHA256.txt` |
-| 公网下载 | ✅ 已上线 | 下载页 **https://kuhai.de5.net/download/**：Cloudflare Pages 单文件上限 25 MiB，34.4 MB 的 release APK 无法单文件直链，改为 `parts/` 下 2 个 20 MiB 静态分片，页面自动拉取、本地合并为 `app-release.apk` 并校验 SHA-256；`version.json` 已回填 `apkUrl=https://kuhai.de5.net/download/` 与 `apkParts` |
-| 真机验收 | ⏳ 待人工 | 已做静态校验（aapt2/apksigner/无 Sentry/文案）；本机无物理设备且无 `/dev/kvm`，未完成真机/模拟器运行验收（清单见 `BUILD_APK.md` 第四节） |
-| 发布 / 上架 | ⛔ 未做 | 未登录任何第三方、未上架任何应用商店、未接真实广告密钥 |
+| 公网下载 | ✅ 已上线 | 下载页 **https://kuhai.de5.net/download/**：Cloudflare Pages 单文件上限 25 MiB，34.4 MB 的 release APK 无法单文件直链，改为 `parts/` 下 2 个 20 MiB 静态分片，页面自动拉取、本地合并为 `app-release.apk` 并校验 SHA-256；`version.json` 已回填 `apkUrl=https://kuhai.de5.net/download/`、`apkParts` 与 `sourceCodeUrl=https://github.com/tao537/kuhai_reader_apk` |
+| 真机验收 | ✅ 已完成 | 2026-12-18 完成真机安装验收（静态校验 aapt2/apksigner/无 Sentry 仍保留，见 `BUILD_APK.md` 第四节） |
+| 发布 / 上架 | ⛔ 未做 | 未登录任何第三方、未上架任何应用商店、未接真实广告密钥（等发布渠道与广告平台确定） |
 
 **关键路径**：
 - 开源仓库：https://github.com/tao537/kuhai_reader_apk
