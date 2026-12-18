@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/png" href="icon-192.png" />
   <link rel="apple-touch-icon" href="icon-192.png" />
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="style.css?v=20261218b" />
 </head>
 <body>
   <div class="stage">
@@ -110,8 +110,12 @@
                 </div>
               </div>
               <div class="row">
-                <div><strong>漫画双页</strong><span>原生端支持单页 / 双页 / 竖向滚动</span></div>
-                <button class="switch" id="double-switch" role="switch" aria-checked="false"><i></i></button>
+                <div><strong>漫画排版</strong><span>单页 / 双页 / 竖滚（与原生阅读器一致）</span></div>
+                <div class="seg" id="manga-seg">
+                  <button type="button" data-manga="single" class="on">单页</button>
+                  <button type="button" data-manga="double">双页</button>
+                  <button type="button" data-manga="scroll">竖滚</button>
+                </div>
               </div>
             </div>
 
@@ -121,6 +125,18 @@
                 <button class="switch" id="ads-switch" role="switch" aria-checked="false"><i></i></button>
               </div>
               <p class="card-note">仅预览开关：展示「测试广告位」banner，不请求广告网络、不遮挡内容、可随时关闭。原生端接入 uni-ad / AGD Pro 前须自行填真实占位并完成合规披露。</p>
+            </div>
+
+            <div class="card" id="bookmark-card">
+              <div class="row">
+                <div><strong>书签导出 / 导入</strong><span id="bookmark-count">本机书签 0 条 · JSON 文件，可跨设备迁移</span></div>
+                <span class="tag">JSON</span>
+              </div>
+              <div class="bookmark-actions">
+                <button type="button" class="btn btn-ghost" id="bm-export">导出书签</button>
+                <button type="button" class="btn btn-ghost" id="bm-import">导入书签</button>
+              </div>
+              <input type="file" id="bm-file" accept=".json,application/json" hidden />
             </div>
 
             <div class="card">
@@ -146,10 +162,10 @@
 
             <div class="card">
               <div class="row">
-                <div><strong>构建状态</strong><span>本机缺少 Android 平台与构建工具，未产出 APK</span></div>
-                <span class="tag tag-warn">预览</span>
+                <div><strong>构建状态</strong><span>已产出 debug / release 双包并完成真机验收</span></div>
+                <span class="tag">已出包</span>
               </div>
-              <p class="card-note">补齐 SDK 后按 <code>BUILD_APK.md</code> 执行 <code>./gradlew assembleDebug</code> 即可出包。</p>
+              <p class="card-note">下载：<code>https://kuhai.de5.net/download/</code> · 源码：<code>https://github.com/tao537/kuhai_reader_apk</code></p>
             </div>
           </div>
         </section>
@@ -231,6 +247,7 @@
                 <div class="rm-themes" id="rm-manga-mode">
                   <button data-mode="single" class="on">单页</button>
                   <button data-mode="double">双页</button>
+                  <button data-mode="scroll">竖滚</button>
                 </div>
               </div>
             </div>
@@ -255,6 +272,6 @@
 
     <p class="stage-foot">原生端：Kotlin · GPL-3.0 · 内置源 / 扩展仓库沿用 Futon · 本预览仅演示交互</p>
   </div>
-  <script src="app.js"></script>
+  <script src="app.js?v=20261218b"></script>
 </body>
 </html>

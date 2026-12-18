@@ -161,6 +161,11 @@
   store.shelfIds = Array.isArray(store.shelfIds) ? store.shelfIds : DEFAULT_SHELF.slice();
   store.progress = store.progress && typeof store.progress === 'object' ? store.progress : {};
   store.settings = Object.assign({ fontSize: 18, rtheme: 'paper', doublePage: false }, store.settings || {});
+  /* 漫画排版：single 单页 / double 双页 / scroll 竖滚；旧数据从 doublePage 迁移 */
+  if (!['single', 'double', 'scroll'].includes(store.settings.mangaMode)) {
+    store.settings.mangaMode = store.settings.doublePage ? 'double' : 'single';
+  }
+  store.settings.doublePage = store.settings.mangaMode === 'double';
   store.bookmarks = store.bookmarks || {};
   store.previewAds = !!store.previewAds;
 
@@ -175,6 +180,7 @@
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
+  function mangaMode() { return store.settings.mangaMode || 'single'; }
   function allBooks() { return store.imported.concat(CATALOG); }
   function getBook(id) { return allBooks().find((b) => b.id === id) || null; }
   function isManga(book) { return book && book.type === 'manga'; }
@@ -203,7 +209,7 @@
     return clamp(Math.round(p.percent || 0), 0, 100);
   }
   function chapterCount(book) {
-    if (isManga(book)) return Math.ceil(book.mangaPages.length / (store.settings.doublePage ? 2 : 1));
+    if (isManga(book)) return Math.ceil(book.mangaPages.length / (mangaMode() === 'double' ? 2 : 1));
     return book.chapters.length;
   }
 
@@ -427,7 +433,8 @@
     $('#rm-toc').style.visibility = isManga(book) ? 'hidden' : 'visible';
     $$('#reader-themes button').forEach((b) => b.classList.toggle('on', b.dataset.rtheme === store.settings.rtheme));
     $$('#theme-seg button').forEach((b) => b.classList.toggle('on', b.dataset.theme === store.settings.rtheme));
-    $$('#rm-manga-mode button').forEach((b) => b.classList.toggle('on', (b.dataset.mode === 'double') === !!store.settings.doublePage));
+    syncMangaUi();
+    readerEl.dataset.mangaMode = isManga(book) ? mangaMode() : '';
     const p = resume || store.progress[book.id] || { chapter: 0, page: 0 };
     state.chapter = clamp(p.chapter || 0, 0, Math.max(0, chapterLen(book) - 1));
     state.page = Math.max(0, p.page || 0);
@@ -488,23 +495,74 @@
     saveProgress();
   }
 
+  function mangaPageHtml(pg) {
+    return '<div class="manga-page">' + pg.panels.map((pn) => {
+      return '<div class="manga-panel">' + panelSvg(pn.kind) + '<div class="manga-caption">' + esc(pn.caption) + '</div></div>';
+    }).join('') + '</div>';
+  }
+
   function renderManga() {
     const book = state.currentBook;
     const rawTotal = book.mangaPages.length;
-    const step = store.settings.doublePage ? 2 : 1;
+    const mode = mangaMode();
+    readerEl.dataset.mangaMode = mode;
+    textEl.hidden = true; mangaEl.hidden = false;
+    if (mode === 'scroll') {
+      /* 竖滚 / 条漫：全部页纵向堆叠，容器自身滚动 */
+      mangaEl.classList.add('is-scroll');
+      state.pages = rawTotal;
+      state.page = clamp(state.page, 0, rawTotal - 1);
+      $('#reader-title').textContent = book.title + ' · 竖向滚动';
+      mangaEl.innerHTML = book.mangaPages.map(mangaPageHtml).join('');
+      const target = mangaEl.children[state.page];
+      if (target) mangaEl.scrollTop = Math.max(0, target.offsetTop - mangaEl.offsetTop);
+      updateReaderChrome();
+      updateScrollProgress();
+      return;
+    }
+    mangaEl.classList.remove('is-scroll');
+    mangaEl.scrollTop = 0;
+    const step = mode === 'double' ? 2 : 1;
     const total = Math.ceil(rawTotal / step);
     state.pages = total;
     // state.page 存原始起始页索引（单页时即页码；双页时为偶数起始页）
     state.page = clamp(Math.floor(state.page / step) * step, 0, rawTotal - 1);
-    textEl.hidden = true; mangaEl.hidden = false;
-    $('#reader-title').textContent = book.title + ' · 单行本';
+    $('#reader-title').textContent = book.title + ' · ' + (mode === 'double' ? '双页' : '单行本');
     const start = state.page;
     const slice = book.mangaPages.slice(start, start + step);
-    mangaEl.innerHTML = slice.map((pg) => '<div class="manga-page">' + pg.panels.map((pn) => {
-      return '<div class="manga-panel">' + panelSvg(pn.kind) + '<div class="manga-caption">' + esc(pn.caption) + '</div></div>';
-    }).join('') + '</div>').join('');
+    mangaEl.innerHTML = slice.map(mangaPageHtml).join('');
     updateReaderChrome();
     saveProgress();
+  }
+
+  function updateScrollProgress() {
+    const book = state.currentBook;
+    if (!book || !isManga(book) || mangaMode() !== 'scroll') return;
+    const rawTotal = book.mangaPages.length;
+    const max = mangaEl.scrollHeight - mangaEl.clientHeight;
+    const ratio = max > 0 ? clamp(mangaEl.scrollTop / max, 0, 1) : 0;
+    state.page = clamp(Math.round(ratio * (rawTotal - 1)), 0, rawTotal - 1);
+    state._percent = Math.round(ratio * 100);
+    $('#reader-pageinfo').textContent = (state.page + 1) + ' / ' + rawTotal;
+    $('#reader-percent').textContent = state._percent + '%';
+    $('#reader-progress').style.width = state._percent + '%';
+    saveProgress();
+  }
+
+  function setMangaMode(mode) {
+    if (!['single', 'double', 'scroll'].includes(mode)) return;
+    if (mode === mangaMode()) { syncMangaUi(); return; }
+    store.settings.mangaMode = mode;
+    store.settings.doublePage = mode === 'double';
+    saveStore();
+    syncMangaUi();
+    if (state.currentBook && isManga(state.currentBook)) renderManga();
+  }
+
+  function syncMangaUi() {
+    const mode = mangaMode();
+    $$('#rm-manga-mode button').forEach((b) => b.classList.toggle('on', b.dataset.mode === mode));
+    $$('#manga-seg button').forEach((b) => b.classList.toggle('on', b.dataset.manga === mode));
   }
 
   function panelSvg(kind) {
@@ -554,9 +612,24 @@
   function updateReaderChrome() {
     const book = state.currentBook;
     if (!book) return;
-    const pages = state.pages || 1;
     const manga = isManga(book);
-    const step = manga ? (store.settings.doublePage ? 2 : 1) : 1;
+    const bmKey = book.id + ':' + state.chapter;
+    $('#rm-bookmark').textContent = store.bookmarks[bmKey] ? '★' : '☆';
+    if (manga && mangaMode() === 'scroll') {
+      const rawTotal = book.mangaPages.length;
+      const idx = clamp(state.page, 0, rawTotal - 1);
+      const max = mangaEl.scrollHeight - mangaEl.clientHeight;
+      const ratio = max > 0 ? clamp(mangaEl.scrollTop / max, 0, 1) : 0;
+      const pct = Math.round(ratio * 100);
+      $('#reader-pageinfo').textContent = (idx + 1) + ' / ' + rawTotal;
+      $('#reader-percent').textContent = pct + '%';
+      $('#reader-progress').style.width = pct + '%';
+      state._percent = pct;
+      $('#rm-title').textContent = book.title + ' · 竖向滚动';
+      return;
+    }
+    const pages = state.pages || 1;
+    const step = manga ? (mangaMode() === 'double' ? 2 : 1) : 1;
     const screen = manga ? Math.floor(state.page / step) : state.page;
     $('#reader-pageinfo').textContent = (Math.min(screen, pages - 1) + 1) + ' / ' + pages;
     const chapterFrac = manga
@@ -567,8 +640,6 @@
     $('#reader-progress').style.width = pct + '%';
     state._percent = pct;
     $('#rm-title').textContent = isManga(book) ? book.title : (book.title + ' · ' + book.chapters[state.chapter].title);
-    const bmKey = book.id + ':' + state.chapter;
-    $('#rm-bookmark').textContent = store.bookmarks[bmKey] ? '★' : '☆';
   }
 
   function saveProgress() {
@@ -589,7 +660,14 @@
     if (!book) return;
     if (state.menuOpen) return;
     if (isManga(book)) {
-      const step = store.settings.doublePage ? 2 : 1;
+      if (mangaMode() === 'scroll') {
+        const max = Math.max(0, mangaEl.scrollHeight - mangaEl.clientHeight);
+        const target = clamp(mangaEl.scrollTop + delta * Math.max(160, mangaEl.clientHeight * 0.86), 0, max);
+        if (Math.abs(target - mangaEl.scrollTop) < 2) { toast(delta > 0 ? '已是最后一页' : '已是第一页'); return; }
+        mangaEl.scrollTo({ top: target, behavior: 'smooth' });
+        return;
+      }
+      const step = mangaMode() === 'double' ? 2 : 1;
       const next = state.page + delta * step;
       if (next < 0) { toast('已是第一页'); return; }
       if (next >= book.mangaPages.length) { toast('已是最后一页'); return; }
@@ -674,7 +752,70 @@
   // ---------- 设置 ----------
   function syncProfileSettings() {
     $$('#theme-seg button').forEach((b) => b.classList.toggle('on', b.dataset.theme === store.settings.rtheme));
-    $('#double-switch').setAttribute('aria-checked', store.settings.doublePage ? 'true' : 'false');
+    syncMangaUi();
+  }
+
+  // ---------- 书签导出 / 导入（JSON） ----------
+  function bookmarkCount() { return Object.keys(store.bookmarks || {}).length; }
+
+  function updateBookmarkUi() {
+    const n = bookmarkCount();
+    const el = $('#bookmark-count');
+    if (el) el.textContent = '本机书签 ' + n + ' 条 · JSON 文件，可跨设备迁移';
+    const ex = $('#bm-export');
+    if (ex) ex.disabled = n === 0;
+  }
+
+  function exportBookmarks() {
+    const n = bookmarkCount();
+    if (!n) { toast('还没有书签可导出'); return; }
+    const data = {
+      app: 'kuhai-reader',
+      kind: 'bookmarks',
+      schema: 1,
+      exportedAt: new Date().toISOString(),
+      count: n,
+      bookmarks: store.bookmarks
+    };
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const d = new Date();
+    const stamp = d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'kuhai-bookmarks-' + stamp + '.json';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    toast('已导出 ' + n + ' 条书签');
+  }
+
+  function importBookmarksText(text) {
+    let parsed;
+    try { parsed = JSON.parse(String(text || '')); } catch (e) { toast('导入失败：文件不是有效 JSON'); return false; }
+    const src = parsed && typeof parsed === 'object' ? (parsed.bookmarks || parsed) : null;
+    if (!src || typeof src !== 'object' || Array.isArray(src)) { toast('导入失败：不是有效的书签文件'); return false; }
+    let added = 0, skipped = 0;
+    for (const [k, v] of Object.entries(src)) {
+      if (typeof k !== 'string' || !/^[^:]+:\d+$/.test(k) || !v || typeof v !== 'object') { skipped++; continue; }
+      const chapter = Number(v.chapter), page = Number(v.page);
+      const bookId = k.slice(0, k.lastIndexOf(':'));
+      if (!Number.isFinite(chapter) || !Number.isFinite(page) || chapter < 0 || page < 0 || !getBook(bookId)) { skipped++; continue; }
+      store.bookmarks[k] = { chapter: Math.floor(chapter), page: Math.floor(page), at: Number(v.at) || Date.now() };
+      added++;
+    }
+    if (added) { saveStore(); updateBookmarkUi(); updateReaderChrome(); }
+    toast(added ? ('已导入 ' + added + ' 条书签' + (skipped ? '，忽略 ' + skipped + ' 条' : '')) : '没有可导入的书签');
+    return added > 0;
+  }
+
+  function importBookmarksFile(file) {
+    if (!file) return;
+    const r = new FileReader();
+    r.onload = () => importBookmarksText(r.result);
+    r.onerror = () => toast('读取文件失败');
+    r.readAsText(file, 'utf-8');
   }
 
   // ---------- 初始化事件 ----------
@@ -687,6 +828,7 @@
       $$('.view').forEach((v) => v.classList.toggle('active', v.dataset.view === tab));
       if (tab === 'shelf') renderShelf();
       if (tab === 'discover') renderDiscover();
+      if (tab === 'profile') { syncProfileSettings(); updateBookmarkUi(); }
     }));
 
     // search
@@ -706,6 +848,7 @@
     $('#reader-stage').addEventListener('click', (e) => {
       if (!state.currentBook) return;
       if (state.menuOpen) { if (e.target.closest('.rm-body, .rm-top')) return; closeMenu(); return; }
+      if (isManga(state.currentBook) && mangaMode() === 'scroll') { openMenu(); return; }
       const rect = $('#reader-stage').getBoundingClientRect();
       const r = (e.clientX - rect.left) / rect.width;
       if (r < 0.28) goPage(-1);
@@ -737,7 +880,7 @@
       const k = b.id + ':' + state.chapter;
       if (store.bookmarks[k]) { delete store.bookmarks[k]; toast('已移除书签'); }
       else { store.bookmarks[k] = { chapter: state.chapter, page: state.page, at: Date.now() }; toast('已添加书签'); }
-      saveStore(); updateReaderChrome();
+      saveStore(); updateReaderChrome(); updateBookmarkUi();
     });
 
     // font size
@@ -757,20 +900,19 @@
     // profile themes
     $$('#theme-seg button').forEach((b) => b.addEventListener('click', () => setReaderTheme(b.dataset.theme)));
 
-    // manga double
-    $$('#rm-manga-mode button').forEach((b) => b.addEventListener('click', () => {
-      const next = b.dataset.mode === 'double';
-      if (next === !!store.settings.doublePage) return;
-      store.settings.doublePage = next; saveStore();
-      $$('#rm-manga-mode button').forEach((x) => x.classList.toggle('on', x === b));
-      syncProfileSettings();
-      if (state.currentBook && isManga(state.currentBook)) renderManga();
-    }));
-    $('#double-switch').addEventListener('click', () => {
-      store.settings.doublePage = !store.settings.doublePage; saveStore(); syncProfileSettings();
-      $$('#rm-manga-mode button').forEach((b) => b.classList.toggle('on', (b.dataset.mode === 'double') === !!store.settings.doublePage));
-      if (state.currentBook && isManga(state.currentBook)) renderManga();
-    });
+    // manga layout: single / double / scroll
+    $$('#rm-manga-mode button').forEach((b) => b.addEventListener('click', () => setMangaMode(b.dataset.mode)));
+    $$('#manga-seg button').forEach((b) => b.addEventListener('click', () => setMangaMode(b.dataset.manga)));
+    mangaEl.addEventListener('scroll', () => {
+      if (!state.currentBook || !isManga(state.currentBook) || mangaMode() !== 'scroll') return;
+      if (state._scrollRaf) return;
+      state._scrollRaf = requestAnimationFrame(() => { state._scrollRaf = 0; updateScrollProgress(); });
+    }, { passive: true });
+
+    // bookmarks export / import
+    $('#bm-export').addEventListener('click', exportBookmarks);
+    $('#bm-import').addEventListener('click', () => $('#bm-file').click());
+    $('#bm-file').addEventListener('change', (e) => { importBookmarksFile(e.target.files[0]); e.target.value = ''; });
 
     // ads switch
     $('#ads-switch').addEventListener('click', () => {
@@ -823,6 +965,7 @@
   function boot() {
     bind();
     syncProfileSettings();
+    updateBookmarkUi();
     renderShelf();
     renderDiscover();
     updateAdBanner();
@@ -847,7 +990,7 @@
   // 暴露调试钩子（便于自动验收）
   window.__kuhai = {
     openBook(id) { const b = getBook(id); openReader(b); },
-    goPage, closeReader, openMenu, closeMenu, openToc, closeToc,
+    goPage, closeReader, openMenu, closeMenu, openToc, closeToc, setMangaMode, exportBookmarks, importBookmarksText,
     setTab(tab) { const b = $('.tab[data-tab="' + tab + '"]'); if (b) b.click(); },
     state, store
   };

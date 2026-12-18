@@ -92,3 +92,11 @@
 - 开源仓库：https://github.com/tao537/kuhai_reader_apk（`main` 分支，GPL-3.0，直接基于上游 Futon `4d801fa` 提交历史）。
 - `version.json`、`reader-download/version.json` 的 `sourceCodeUrl` 回填为上述仓库地址，`sourceCodeNote` 同步更新；`reader-download/index.html` 的源码链接（含 JS 兜底）同步。
 - 文档与脚本中的本机绝对路径改为通用写法；仓库内不含 keystore、签名口令、广告密钥或任何令牌（`keystore/`、`dist/`、`local.properties` 均在 `.gitignore`）。
+
+## 10. 加时赛：预览版竖滚阅读与书签导出/导入（2026-12-18 18:40）
+
+- **漫画竖向滚动（预览 PWA）**：`preview/index.html`、`style.css`、`app.js` 增加第三种漫画排版「竖滚」（`mangaMode: single|double|scroll`，旧 `doublePage` 自动迁移）；竖滚模式全部页纵向堆叠、容器自身滚动，滚动时按 scrollTop 计算页码/百分比并写入进度条与本机进度（`progress`），支持方向键/点击上下翻页；阅读菜单与「我的」页均可切换（单页 / 双页 / 竖滚）。原生端对应能力：漫画 `ReaderMode.WEBTOON/VERTICAL`、小说 `NovelReadingMode.CONTINUOUS_SCROLL`（上游已有，未改动）。
+- **书签导出 / 导入（预览 PWA）**：「我的」新增书签卡片，显示本机书签数；导出生成 `kuhai-bookmarks-YYYYMMDD.json`（`{app:'kuhai-reader', kind:'bookmarks', schema:1, exportedAt, count, bookmarks:{'bookId:chapter':{chapter,page,at}}}`，空书签时按钮禁用）；导入支持上述格式或纯书签对象，按 `bookId:chapter` 校验章节/页码为非负数字且书籍存在，合法项合并写入、非法项计入忽略数量并 toast 提示；非法 JSON / 非对象文件拒绝并提示。原生端对应能力：`backups` 模块的创建备份/恢复备份（ZIP 内含 `bookmarks` JSON，`BookmarkBackup`），上游已有，未改动。
+- **预览其他同步**：「我的」页构建状态改为已出包（debug/release）并给出下载页与开源仓库地址；`preview/sw.js` 缓存 `kuhai-preview-v2 → v3`，`index.html` 资源加 `?v=20261218b`。
+- **验收**：无头 Edge CDP `/tmp/preview_overtime_test.py` 48 项全过（桌面 1280×900 / 手机 390×844）：竖滚布局与滚动进度、方向键/点击、书签添加与滚动位置恢复、重载后排版/进度保持、导出真实下载并校验 JSON、导入 2 有效 + 2 非法（忽略并计数）、非法 JSON 拒绝、单页/双页回归正常、无横向溢出、0 控制台报错。
+- **未做（需老周决策/账号）**：应用商店「发布」（需目标商店与开发者账号）；「广告 SDK」（需选 uni-ad / AGD Pro 并提供 AppID、广告位 ID 与隐私披露；当前 `ads.json` 保持 `adEnabled=false` / `provider=none` 占位）。

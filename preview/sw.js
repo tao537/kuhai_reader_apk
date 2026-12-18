@@ -1,5 +1,5 @@
 /* 苦海阅读 Web/PWA 预览：离线缓存壳（仅缓存静态资源，不缓存任何第三方内容） */
-const CACHE = 'kuhai-preview-v2';
+const CACHE = 'kuhai-preview-v3';
 const ASSETS = [
   './', './index.html', './style.css', './app.js', './manifest.webmanifest',
   './icon-192.png', './icon-512.png'
