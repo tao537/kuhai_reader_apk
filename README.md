@@ -11,7 +11,7 @@
 
 | 项 | 状态 | 说明 |
 |---|---|---|
-| 开源仓库 | ✅ 已公开 | https://github.com/tao537/kuhai_reader_apk（`main` @ `d1daa81`，GPL-3.0；保留上游历史与 `upstream` 引用）；交接速览见 [`HANDOFF.md`](HANDOFF.md) |
+| 开源仓库 | ✅ 已公开 | https://github.com/tao537/kuhai_reader_apk（`main`，GPL-3.0；编写时代码 HEAD `d1daa81`；保留上游历史与 `upstream` 引用）；交接速览见 [`HANDOFF.md`](HANDOFF.md) |
 | 上游源码 | ✅ 已拉取 | 基于 Futon `4d801fa`（默认分支 `main`） |
 | 品牌化最小改造 | ✅ 已完成 | 应用名 / 包名 / 图标 / 启动页 / 主题色 / 免责声明 / 移除 Sentry |
 | 配置模板 | ✅ 已就位 | `ads.json`、`version.json`、`reader-download/` |

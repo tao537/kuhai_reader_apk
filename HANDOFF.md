@@ -1,6 +1,6 @@
 # 交接卡 / 状态存根 — kuhai_reader_apk
 
-> 给接手的 AI / 贡献者。最近更新：2026-12-18 18:50（`main @ d1daa81`）。
+> 给接手的 AI / 贡献者。最近更新：2026-12-18 18:50（编写时 `main` 代码 HEAD `d1daa81`；当前 HEAD 以 `git log -1` 为准）。
 > 先读本卡 → `README.md`（一、当前状态）→ `BUILD_APK.md` → `docs/CHANGES.md`。
 
 ## 是什么
@@ -14,7 +14,7 @@
 
 | 项 | 状态 |
 |---|---|
-| 源码公开 | ✅ GPL-3.0，`main @ d1daa81`，工作区干净 |
+| 源码公开 | ✅ GPL-3.0，`main`，工作区干净（编写时代码 HEAD `d1daa81`） |
 | APK 产物 | ✅ `dist/app-release.apk` 34,439,091 B（sha256 `7badd7d7…1eef`，固定 keystore 签名）；`dist/app-debug.apk` 60,728,216 B（`dist/` 不入库，仅本地产出） |
 | 下载页 | ✅ Cloudflare Pages 单文件 25 MiB 上限 → 2 个 20 MiB 静态分片 + 页面合并 + WebCrypto SHA-256 |
 | 真机验收 | ✅ 已完成（2026-12-18） |
